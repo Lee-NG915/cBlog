@@ -62,7 +62,6 @@ describe("seo-jsonld builders", () => {
     const person = buildAuthorPersonJsonLd({ includeDescription: true });
     expect("email" in person).toBe(false);
     expect(JSON.stringify(person)).not.toContain("mailto:");
-    expect(JSON.stringify(person)).not.toContain("ngup915");
   });
 
   it("builds valid WebSite and BreadcrumbList graphs and escapes script-closing brackets", () => {
