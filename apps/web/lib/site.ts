@@ -1,4 +1,24 @@
 const DEFAULT_SITE_URL = "https://lee-ng915.github.io/cBlog";
+const DEFAULT_GOOGLE_SITE_VERIFICATION =
+  "N6p-ilSJU6bjKepasAPXfFvMN8NH1HGH8eTOoHRUZHM";
+const DEFAULT_GTM_ID = "GTM-TH4RX3TT";
+
+export function resolveGtmId(
+  explicitValue = process.env.NEXT_PUBLIC_GTM_ID,
+  nodeEnv = process.env.NODE_ENV,
+): string {
+  const trimmed = explicitValue?.trim();
+  if (trimmed === "disabled" || trimmed === "false") {
+    return "";
+  }
+  if (trimmed) {
+    if (!/^GTM-[A-Z0-9]+$/.test(trimmed)) {
+      throw new Error("NEXT_PUBLIC_GTM_ID 格式必须为 GTM-XXXXXXX");
+    }
+    return trimmed;
+  }
+  return nodeEnv === "production" ? DEFAULT_GTM_ID : "";
+}
 
 export function resolveSiteUrl(value = process.env.SITE_URL): string {
   const candidate = value?.trim() || DEFAULT_SITE_URL;
@@ -56,6 +76,9 @@ export const siteConfig = {
   author: "Color",
   url: resolveSiteUrl(),
   ogImage: "/og/default.png",
+  googleSiteVerification:
+    process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ||
+    DEFAULT_GOOGLE_SITE_VERIFICATION,
 };
 
 export const profile = {

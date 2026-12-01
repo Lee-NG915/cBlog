@@ -4,7 +4,7 @@ import "@cblog/ui/styles.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { getSiteUrl, siteConfig } from "@/lib/site";
+import { getSiteUrl, resolveGtmId, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -13,6 +13,9 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.title}`,
   },
   description: siteConfig.description,
+  verification: {
+    google: siteConfig.googleSiteVerification,
+  },
   authors: [{ name: siteConfig.author }],
   creator: siteConfig.author,
   openGraph: {
@@ -44,9 +47,25 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const gtmId = resolveGtmId();
+
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
+        {gtmId ? (
+          <>
+            <script
+              async
+              src={`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`}
+            />
+            <script
+              dangerouslySetInnerHTML={{
+                __html:
+                  "window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());",
+              }}
+            />
+          </>
+        ) : null}
         <link
           rel="alternate"
           type="application/rss+xml"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveSiteUrl } from "./site";
+import { resolveGtmId, resolveSiteUrl, siteConfig } from "./site";
 
 describe("SITE_URL production contract", () => {
   it("未配置时保持现有 GitHub Pages /cBlog URL", () => {
@@ -20,6 +20,25 @@ describe("SITE_URL production contract", () => {
     expect(() => resolveSiteUrl("javascript:alert(1)")).toThrow("SITE_URL");
     expect(() => resolveSiteUrl("https://example.com/?preview=1")).toThrow(
       "SITE_URL"
+    );
+  });
+});
+
+describe("GSC & GTM telemetry configuration", () => {
+  it("默认包含 Google Search Console 验证令牌", () => {
+    expect(siteConfig.googleSiteVerification).toBe(
+      "N6p-ilSJU6bjKepasAPXfFvMN8NH1HGH8eTOoHRUZHM",
+    );
+  });
+
+  it("GTM 仅在生产环境默认启用，开发环境默认跳过以避免本地流量污染", () => {
+    expect(resolveGtmId(undefined, "development")).toBe("");
+    expect(resolveGtmId(undefined, "test")).toBe("");
+    expect(resolveGtmId(undefined, "production")).toBe("GTM-TH4RX3TT");
+    expect(resolveGtmId("disabled", "production")).toBe("");
+    expect(resolveGtmId("GTM-ABC1234", "development")).toBe("GTM-ABC1234");
+    expect(() => resolveGtmId("UA-12345", "production")).toThrow(
+      "NEXT_PUBLIC_GTM_ID",
     );
   });
 });
