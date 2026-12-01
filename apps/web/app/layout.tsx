@@ -4,7 +4,6 @@ import "@cblog/ui/styles.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import RevealController from "@/components/RevealController";
 import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -60,7 +59,6 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-background-light font-sans text-ink transition-colors duration-300 dark:bg-background-dark dark:text-gray-100">
         <ThemeProvider>
-          <RevealController />
           <div className="flex min-h-screen flex-col">
             <a href="#main-content" className="skip-link">
               跳至正文

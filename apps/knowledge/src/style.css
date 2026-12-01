@@ -2084,3 +2084,13 @@ button.primary {
 .field-error { color: var(--danger); font-size: .875rem; }
 .action-notice { display: flex; align-items: center; gap: 12px; margin: 16px 24px; flex-wrap: wrap; }
 @media (max-width: 400px) { .date-dialog { padding: 18px; } .calendar-heading { gap: 4px; } .calendar-heading .calendar-year { width: 70px; flex-basis: 70px; } .calendar-shortcuts { gap: 5px; } }
+.checkbox-row { flex-direction: row; align-items: center; gap: 10px; margin: 18px 0 6px; cursor: pointer; font-weight: 500; }
+.checkbox-row input[type="checkbox"] { width: 18px; height: 18px; min-height: 18px; padding: 0; accent-color: var(--sage); cursor: pointer; }
+.prose .prose-image-btn { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; border-radius: 10px; }
+.prose .prose-image-btn:hover { background: transparent; }
+.image-lightbox { width: min(1080px, calc(100vw - 24px)); max-height: calc(100vh - 32px); display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; }
+.image-lightbox-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.image-lightbox-head h2 { margin: 0; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quiet-link { display: inline-flex; align-items: center; gap: 4px; font-size: .85rem; text-decoration: none; padding: 6px 10px; border-radius: 8px; }
+.image-lightbox-body { overflow: auto; display: flex; justify-content: center; align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: calc(100vh - 120px); }
+.image-lightbox-body img { max-width: 100%; max-height: calc(100vh - 150px); height: auto; object-fit: contain; border-radius: 6px; }

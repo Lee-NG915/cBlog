@@ -79,10 +79,10 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   return (
     <div className="space-y-8">
-      <div data-reveal="fade">
+      <div>
         <BackButton href="/categories" label="返回主题" />
       </div>
-      <header data-reveal="hero">
+      <header>
         <p className="editorial-label">主题与专栏</p>
         <h1 className="mt-3 page-title text-ink dark:text-gray-50">
           {currentCategory.name}
@@ -93,7 +93,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       </header>
 
       {posts.length === 0 ? (
-        <div className="editorial-card py-16 text-center" data-reveal>
+        <div className="editorial-card py-16 text-center">
           <p className="font-sans text-lg text-ink-muted dark:text-gray-400">
             这个主题的文章还在整理中。
           </p>

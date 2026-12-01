@@ -11,6 +11,7 @@ export type Note = {
   updated_at: string;
   display_published_at?: string | null;
   content_updated_at?: string | null;
+  featured?: number | boolean;
   deleted_at: string | null;
 };
 export type Group = {

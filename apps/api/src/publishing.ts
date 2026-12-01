@@ -179,6 +179,13 @@ publishing.post("/", async (c) => {
       (priorHash ? priorHash !== contentHash : !!note.content_updated_at)
         ? note.content_updated_at || note.updated_at
         : priorDate?.editedAt ?? currentLive?.editedAt ?? null,
+    ...(input.action === "publish"
+      ? note.featured
+        ? { featured: true }
+        : {}
+      : (priorDate?.featured ?? currentLive?.featured)
+        ? { featured: true }
+        : {}),
   };
   if (input.action === "publish") {
     const topic = await c.env.DB.prepare("SELECT name FROM groups WHERE id=?")
@@ -198,6 +205,7 @@ publishing.post("/", async (c) => {
       published_at: firstPublished,
       display_published_at: note.display_published_at ?? null,
       content_updated_at: publicationDates[note.id].editedAt,
+      ...(note.featured ? { featured: true } : {}),
     });
   } else withdrawals.push({ id: note.id, route: currentLive!.route });
   const categories = [

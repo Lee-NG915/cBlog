@@ -42,8 +42,9 @@ next-env.d.ts
 # content soft-delete trash (admin)
 /content/.trash/
 
-# build-time mirrored content assets
+# build-time mirrored content assets & generated public WebP copies
 /apps/web/public/content/
+/apps/web/public/images/**/*.webp
 
 # Phase 2 local content-addressed migration object store
 /data/migration-assets/

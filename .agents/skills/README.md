@@ -32,6 +32,8 @@
 
 品牌索引中的根目录旧路径在当前monorepo下应以 `apps/web/` 为前缀解析，例如 `apps/web/lib/brand.ts`；`docs/brand-core.md` 仍在仓库根目录。
 
-## 成果同步
+## 成果同步与后台草稿自动化
 
+- [cblog-draft-publish](cblog-draft-publish/SKILL.md)：使用本机专用 Bearer 令牌（`~/.config/cblog/draft-api-token`）将本地 Markdown 与 PNG/JPEG/WebP 图片写入线上知识库后台私有草稿，按 `source-key` 防重并读回核验；公开发布仍在网页后台单独确认。
+- [cblog-skill-story-pipeline](cblog-skill-story-pipeline/SKILL.md)：批量案例研究、写作、独立审阅与草稿交付流水线。
 - [cblog-notion-sync](cblog-notion-sync/SKILL.md)：本地成果审阅通过后同步正文和图片到 Notion；记录映射、冲突、失败与核验状态。

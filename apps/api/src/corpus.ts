@@ -7,7 +7,7 @@ const PAGE_ITEMS = 30;
 const noteFields = [
   "id", "slug", "title", "body", "topic_id", "state", "visibility", "tags",
   "version", "updated_at", "deleted_at", "mutation_id", "mutation_hash",
-  "source_path", "source_metadata", "display_published_at", "content_updated_at",
+  "source_path", "source_metadata", "display_published_at", "content_updated_at", "featured",
 ];
 const noteJson = `json_object(${noteFields.map((field) => `'${field}',${field}`).join(",")})`;
 

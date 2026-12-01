@@ -1,7 +1,10 @@
 import { SelectField } from "@cblog/ui";
-import { useRef, useState, useEffect, lazy, Suspense } from "react";
+import { useRef, useState, useEffect } from "react";
+import CodeMirror, {
+  EditorView,
+  type ReactCodeMirrorRef,
+} from "@uiw/react-codemirror";
 import { markdown } from "@codemirror/lang-markdown";
-import type { ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import {
   ArrowLeft,
   ImagePlus,
@@ -21,7 +24,92 @@ import { api, download } from "./api";
 import { Markdown } from "./Markdown";
 import { toDisplayInput } from "./dates";
 import { DisplayDatePicker } from "./DisplayDatePicker";
-const CodeMirror = lazy(() => import("@uiw/react-codemirror"));
+
+const ACCEPTED_IMAGE_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+]);
+
+const IMAGE_NAME_RE = /\.(png|jpe?g|webp)$/i;
+
+function isSupportedImageFile(file: File): boolean {
+  return (
+    ACCEPTED_IMAGE_TYPES.has(file.type) ||
+    file.type.startsWith("image/") ||
+    IMAGE_NAME_RE.test(file.name)
+  );
+}
+
+function extractImageFiles(
+  data: DataTransfer | null,
+  options: { fromClipboard?: boolean } = {},
+): File[] {
+  if (!data) return [];
+  if (options.fromClipboard) {
+    const plain = data.getData("text/plain").trim();
+    if (plain && Array.from(data.types || []).includes("text/html")) {
+      return [];
+    }
+  }
+  const direct = Array.from(data.files || []).filter(isSupportedImageFile);
+  if (direct.length > 0) return direct;
+  const items: File[] = [];
+  for (const item of Array.from(data.items || [])) {
+    if (item.kind === "file") {
+      const file = item.getAsFile();
+      if (file && isSupportedImageFile(file)) items.push(file);
+    }
+  }
+  return items;
+}
+
+function formatImageAlt(rawName: string): string {
+  const cleaned = rawName.replace(/[\[\]\r\n]/g, "").trim();
+  if (!cleaned || /^image(\.\w+)?$/i.test(cleaned)) {
+    return "截图";
+  }
+  return cleaned;
+}
+
+async function encodeWebpUnderLimit(file: File): Promise<Blob> {
+  if (!isSupportedImageFile(file)) {
+    throw new Error("请选择或粘贴 PNG、JPEG 或 WebP 图片");
+  }
+  const bitmap = await createImageBitmap(file);
+  try {
+    const attempts: Array<{ maxEdge: number; quality: number }> = [
+      { maxEdge: 2400, quality: 0.86 },
+      { maxEdge: 1920, quality: 0.74 },
+      { maxEdge: 1600, quality: 0.64 },
+    ];
+    for (const { maxEdge, quality } of attempts) {
+      const scale = Math.min(
+        1,
+        maxEdge / Math.max(bitmap.width, bitmap.height),
+      );
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas
+        .getContext("2d")!
+        .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob>((resolve, reject) =>
+        canvas.toBlob(
+          (b) => (b ? resolve(b) : reject(new Error("图片处理失败"))),
+          "image/webp",
+          quality,
+        ),
+      );
+      if (blob.size <= 1024 * 1024) {
+        return blob;
+      }
+    }
+    throw new Error("压缩后仍超过 1 MiB，请裁剪图片后重试");
+  } finally {
+    bitmap.close();
+  }
+}
 export function Editor({
   initial,
   groups,
@@ -53,7 +141,8 @@ export function Editor({
     [server, setServer] = useState<Note | null>(null),
     [merged, setMerged] = useState("");
   const input = useRef<HTMLInputElement>(null),
-    editorRef = useRef<ReactCodeMirrorRef>(null);
+    editorRef = useRef<ReactCodeMirrorRef>(null),
+    viewRef = useRef<EditorView | null>(null);
   const [history, setHistory] = useState<
     { version: number; created_at: string; snapshot: string }[]
   >([]);
@@ -66,7 +155,7 @@ export function Editor({
   }, []);
   const live = articleStatus(e.note, publishingState).live;
   function insert(before: string, after = "") {
-    const view = editorRef.current?.view;
+    const view = viewRef.current ?? editorRef.current?.view;
     if (!view) return;
     const { from, to } = view.state.selection.main;
     const selected = view.state.sliceDoc(from, to) || "文字";
@@ -79,46 +168,112 @@ export function Editor({
     });
     view.focus();
   }
-  async function upload(file: File) {
+  function insertImagesAtCursor(snippets: string[]) {
+    if (snippets.length === 0) return;
+    const combined = snippets.join("\n\n");
+    const view = viewRef.current ?? editorRef.current?.view;
+    if (view) {
+      const { from, to } = view.state.selection.main;
+      const doc = view.state.doc.toString();
+      const before = doc.slice(Math.max(0, from - 2), from);
+      const after = doc.slice(to, Math.min(doc.length, to + 2));
+      const prefix =
+        from === 0
+          ? ""
+          : before.endsWith("\n\n")
+            ? ""
+            : before.endsWith("\n")
+              ? "\n"
+              : "\n\n";
+      const suffix =
+        after.startsWith("\n\n")
+          ? ""
+          : after.startsWith("\n")
+            ? "\n"
+            : "\n\n";
+      const text = `${prefix}${combined}${suffix}`;
+      view.dispatch({
+        changes: { from, to, insert: text },
+        selection: { anchor: from + prefix.length + combined.length },
+      });
+      view.focus();
+      return;
+    }
+    const currentBody = e.note.body;
+    const prefix = !currentBody
+      ? ""
+      : currentBody.endsWith("\n\n")
+        ? ""
+        : currentBody.endsWith("\n")
+          ? "\n"
+          : "\n\n";
+    e.change({ body: `${currentBody}${prefix}${combined}\n` });
+  }
+  async function uploadFiles(files: File[]) {
+    if (files.length === 0 || uploading) return;
     setUploading(true);
     setImageError("");
     try {
-      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type))
-        throw new Error("请选择 PNG、JPEG 或 WebP");
-      const bitmap = await createImageBitmap(file);
-      const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = bitmap.width * scale;
-      canvas.height = bitmap.height * scale;
-      canvas
-        .getContext("2d")!
-        .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      bitmap.close();
-      const blob = await new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob(
-          (b) => (b ? resolve(b) : reject(new Error("图片处理失败"))),
-          "image/webp",
-          0.86,
-        ),
-      );
-      if (blob.size > 1024 * 1024)
-        throw new Error("压缩后仍超过 1 MiB，请裁剪图片后重试");
-      const r = await api<{ data: { id: string } }>("/assets", {
-        method: "POST",
-        headers: { "Content-Type": blob.type },
-        body: blob,
-      });
-      e.change({
-        body:
-          e.note.body +
-          `\n\n![${file.name.replace(/[\[\]]/g, "")}](/api/v1/assets/${r.data.id})\n`,
-      });
+      const uploadedSnippets: string[] = [];
+      for (const file of files) {
+        const blob = await encodeWebpUnderLimit(file);
+        const r = await api<{ data: { id: string } }>("/assets", {
+          method: "POST",
+          headers: { "Content-Type": blob.type },
+          body: blob,
+        });
+        uploadedSnippets.push(
+          `![${formatImageAlt(file.name)}](/api/v1/assets/${r.data.id})`,
+        );
+      }
+      insertImagesAtCursor(uploadedSnippets);
     } catch (error) {
       setImageError(error instanceof Error ? error.message : "上传失败");
     } finally {
       setUploading(false);
       if (input.current) input.current.value = "";
     }
+  }
+  const uploadFilesRef = useRef(uploadFiles);
+  uploadFilesRef.current = uploadFiles;
+  const mediaHandlers = useRef(
+    EditorView.domEventHandlers({
+      paste(event) {
+        const files = extractImageFiles(event.clipboardData, {
+          fromClipboard: true,
+        });
+        if (files.length === 0) return false;
+        event.preventDefault();
+        void uploadFilesRef.current(files);
+        return true;
+      },
+      drop(event) {
+        const files = extractImageFiles(event.dataTransfer);
+        if (files.length === 0) return false;
+        event.preventDefault();
+        void uploadFilesRef.current(files);
+        return true;
+      },
+    }),
+  ).current;
+
+  function handleEditorPaste(event: React.ClipboardEvent<HTMLDivElement>) {
+    if (event.defaultPrevented) return;
+    const files = extractImageFiles(event.clipboardData, {
+      fromClipboard: true,
+    });
+    if (files.length === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    void uploadFiles(files);
+  }
+  function handleEditorDrop(event: React.DragEvent<HTMLDivElement>) {
+    if (event.defaultPrevented) return;
+    const files = extractImageFiles(event.dataTransfer);
+    if (files.length === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    void uploadFiles(files);
   }
   function leave() {
     if (
@@ -295,20 +450,22 @@ export function Editor({
               <input
                 ref={input}
                 type="file"
+                multiple
                 accept="image/png,image/jpeg,image/webp"
                 hidden
                 onChange={(v) => {
-                  const f = v.target.files?.[0];
-                  if (f) void upload(f);
+                  const files = Array.from(v.target.files || []);
+                  if (files.length > 0) void uploadFiles(files);
                 }}
               />
               <button
                 aria-label="上传图片"
+                title="选择图片，或在编辑器中直接 Ctrl/⌘+V 粘贴截图"
                 disabled={uploading}
                 onClick={() => input.current?.click()}
               >
                 <ImagePlus size={18} />
-                <span>{uploading ? "上传中" : "插入图片"}</span>
+                <span>{uploading ? "上传中…" : "插入图片"}</span>
               </button>
               <button
                 aria-label="导出 Markdown"
@@ -352,12 +509,25 @@ export function Editor({
           ) : preview ? (
             <Markdown body={e.note.body} />
           ) : (
-            <Suspense fallback={<p>正在加载编辑器…</p>}>
+            <div
+              onPaste={handleEditorPaste}
+              onDrop={handleEditorDrop}
+              onDragOver={(event) => {
+                if (
+                  Array.from(event.dataTransfer?.types || []).includes("Files")
+                ) {
+                  event.preventDefault();
+                }
+              }}
+            >
               <CodeMirror
                 ref={editorRef}
                 value={e.note.body}
-                extensions={[markdown()]}
+                extensions={[markdown(), mediaHandlers]}
                 onChange={(body) => e.change({ body })}
+                onCreateEditor={(view) => {
+                  viewRef.current = view;
+                }}
                 minHeight="60vh"
                 basicSetup={{
                   lineNumbers: false,
@@ -366,11 +536,11 @@ export function Editor({
                 }}
                 aria-label="Markdown 正文"
               />
-            </Suspense>
+            </div>
           )}
           <div className="editor-foot">
             <span>{e.note.body.length.toLocaleString()} 字符</span>
-            <span>草稿自动保存 · Markdown 可导出</span>
+            <span>草稿自动保存 · 支持粘贴/拖拽图片 · Markdown 可导出</span>
           </div>
         </div>
         {properties && (
@@ -461,6 +631,19 @@ export function Editor({
             {live?.publishedAt && (
               <small>首次发布时间：{toDisplayInput(live.publishedAt).replace("T", " ")}（UTC+8）</small>
             )}
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={Boolean(e.note.featured)}
+                onChange={(event) =>
+                  e.change({ featured: event.target.checked ? 1 : 0 })
+                }
+              />
+              <span>设为博客首页精选</span>
+            </label>
+            <small>
+              勾选并发布后，将优先展示在公开博客首页「精选代表作」栏（最多取前 3 篇）。
+            </small>
             <button className="quiet" onClick={() => setProperties(false)}>
               收起设置
             </button>

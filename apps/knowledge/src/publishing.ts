@@ -36,6 +36,7 @@ export type PublishingState = {
     publishedAt?: string | null;
     displayPublishedAt?: string | null;
     editedAt?: string | null;
+    featured?: boolean;
   }[];
   history: PublishJob[];
   collections?: BlogCollection[];
@@ -53,6 +54,7 @@ export function articleStatus(note: Note, state: PublishingState | null) {
   const changed =
     !!live && ((live.version !== null && live.version !== note.version) ||
       (live.displayPublishedAt ?? null) !== (note.display_published_at ?? null) ||
+      Boolean(live.featured) !== Boolean(note.featured) ||
       (live.version === null && !!note.content_updated_at && note.content_updated_at !== live.editedAt));
   let label = !state
     ? "正在核对"

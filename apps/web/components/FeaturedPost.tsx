@@ -9,24 +9,23 @@ interface FeaturedPostProps {
   revealDelay?: number;
 }
 
-export default function FeaturedPost({
-  post,
-  revealDelay = 0,
-}: FeaturedPostProps) {
+export default function FeaturedPost({ post }: FeaturedPostProps) {
   return (
     <Link
       href={`/posts/${post.slug}`}
-      className="group grid overflow-hidden rounded-lg border border-line-light bg-surface-light shadow-editorial transition hover:border-primary-200 dark:border-line-dark dark:bg-surface-dark dark:hover:border-primary-800 md:min-h-[320px] md:grid-cols-[0.95fr_1.05fr]"
-      data-reveal
-      data-reveal-delay={revealDelay}
+      className="group grid overflow-hidden rounded-lg border border-line-light bg-surface-light shadow-editorial transition hover:border-primary-300 dark:border-line-dark dark:bg-surface-dark dark:hover:border-primary-700 md:min-h-[320px] md:grid-cols-[0.95fr_1.05fr]"
     >
-      <div className="relative min-h-[160px] overflow-hidden bg-ink dark:bg-black sm:min-h-[240px] md:min-h-[320px]">
+      <div className="relative min-h-[160px] overflow-hidden bg-primary-900 dark:bg-black sm:min-h-[240px] md:min-h-[320px]">
         {post.coverImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={getImagePath(post.coverImage)}
             alt={post.title}
-            className="h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-105"
+            width={960}
+            height={640}
+            decoding="async"
+            fetchPriority="high"
+            className="h-full w-full object-cover opacity-95"
           />
         ) : (
           <div className="absolute inset-0 p-8 text-background-light">
@@ -38,7 +37,7 @@ export default function FeaturedPost({
                     index % 5 === 0
                       ? "bg-primary-300/45"
                       : index % 7 === 0
-                        ? "bg-accent-gold/35"
+                        ? "bg-accent-gold/30"
                         : "bg-white/5"
                   }`}
                 />
@@ -53,12 +52,11 @@ export default function FeaturedPost({
 
       <div className="flex flex-col p-6 sm:p-8 md:p-9">
         <div className="mb-6 flex flex-wrap items-center gap-3 font-sans text-xs font-semibold text-primary-700 dark:text-primary-300">
-          <span>推荐阅读</span>
+          <span>{post.featured ? "精选代表作" : "推荐阅读"}</span>
           {post.status === "draft" && <DraftBadge />}
           <span className="h-px w-10 bg-primary-200 dark:bg-primary-800" />
           <time className="tracking-normal text-ink-muted dark:text-gray-300">
-            {post.date &&
-              publicationDate(post.date)}
+            {post.date && publicationDate(post.date)}
           </time>
         </div>
 
@@ -86,7 +84,7 @@ export default function FeaturedPost({
           <span className="text-ink-muted dark:text-gray-300">
             {post.readingTime || 1} 分钟阅读
           </span>
-          <span className="font-semibold text-primary-800 transition group-hover:translate-x-1 dark:text-primary-200">
+          <span className="font-semibold text-primary-700 transition group-hover:text-primary-800 dark:text-primary-200">
             阅读全文 →
           </span>
         </div>

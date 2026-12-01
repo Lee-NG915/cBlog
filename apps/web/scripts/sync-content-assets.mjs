@@ -1,29 +1,28 @@
 #!/usr/bin/env node
 /**
- * 随文档资产同步管道（FR-6.3 / FR-10.2）：
- *   content/(posts|collections)/**（非 md）→ apps/web/public/content/<原相对路径>
- *
- * 生产构建（prebuild）：位图（png/jpg/jpeg，≥50KB）额外生成限宽 1600 的 WebP 副本，
- * 并写 manifest（public/content/asset-manifest.json），渲染层据此把引用替换为 WebP，
- * 原图保留兜底。dev（--dev）：仅镜像复制，跳过压缩。
+ * 随文档资产同步与静态大图 WebP 瘦身管道（FR-6.3 / FR-10.2）：
+ * 1. public/images/**（png/jpg/jpeg ≥50KB）：生产构建（含 filesystem 与 api/snapshot 模式）
+ *    生成限宽 1600 的 WebP 副本，并写入 lib/public-image-manifest.json，原图保留兜底。
+ * 2. content/(posts|collections)/**（非 md）：仅 filesystem 模式镜像至 public/content/ 并生成 WebP。
+ * dev（--dev）：重置空 manifest，仅镜像复制，跳过压缩以保持启动速度。
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const isDev = process.argv.includes("--dev");
-
-// 部署态 v2 Phase 4：api 模式正文资产由 Content API 对象存储托管，
-// 本地 content/ 镜像与 WebP 管道均不适用，直接跳过（保持退出码 0）
-if (process.env.WEB_CONTENT_SOURCE === "api") {
-  console.log("WEB_CONTENT_SOURCE=api：跳过随文档资产同步");
-  process.exit(0);
-}
+const isApiSource = process.env.WEB_CONTENT_SOURCE === "api";
 
 const webRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const repoRoot = path.dirname(path.dirname(webRoot));
 const contentRoot = path.join(repoRoot, "content");
 const targetRoot = path.join(webRoot, "public", "content");
+const publicImagesRoot = path.join(webRoot, "public", "images");
+const publicManifestPath = path.join(
+  webRoot,
+  "lib",
+  "public-image-manifest.json",
+);
 
 const BITMAP_EXT = new Set([".png", ".jpg", ".jpeg"]);
 const WEBP_THRESHOLD = 50 * 1024;
@@ -34,7 +33,7 @@ if (!isDev) {
   try {
     sharp = (await import("sharp")).default;
   } catch {
-    console.warn("⚠ sharp 不可用，跳过图片压缩（仅镜像复制）");
+    console.warn("⚠ sharp 不可用，跳过图片压缩（仅保留原图）");
   }
 }
 
@@ -50,6 +49,48 @@ function listAssets(dir, base, acc = []) {
     }
   }
   return acc;
+}
+
+// 1. 优化 apps/web/public/images/** 下的静态大图（filesystem 与 api/snapshot 构建均生效）
+const publicImageManifest = {};
+let publicOptimized = 0;
+
+if (!isDev && sharp && fs.existsSync(publicImagesRoot)) {
+  const publicFiles = listAssets(publicImagesRoot, path.join(webRoot, "public"));
+  for (const rel of publicFiles) {
+    const ext = path.extname(rel).toLowerCase();
+    if (!BITMAP_EXT.has(ext)) continue;
+    const src = path.join(webRoot, "public", ...rel.split("/"));
+    if (fs.statSync(src).size < WEBP_THRESHOLD) continue;
+
+    const webpRel = rel.slice(0, -ext.length) + ".webp";
+    const webpDest = path.join(webRoot, "public", ...webpRel.split("/"));
+    try {
+      await sharp(src)
+        .resize({ width: MAX_WIDTH, withoutEnlargement: true })
+        .webp({ quality: 82 })
+        .toFile(webpDest);
+      publicImageManifest[`/${rel}`] = `/${webpRel}`;
+      publicOptimized += 1;
+    } catch (error) {
+      console.warn(`⚠ 公共图片压缩失败（保留原图）: ${rel}: ${error.message}`);
+    }
+  }
+}
+
+fs.writeFileSync(
+  publicManifestPath,
+  JSON.stringify(publicImageManifest, null, 2) + "\n",
+);
+
+if (publicOptimized > 0) {
+  console.log(`公共静态图片优化完成: ${publicOptimized} 个大图已生成 WebP 副本`);
+}
+
+// 2. api 模式跳过本地 content/ 随文档资产同步
+if (isApiSource) {
+  console.log("WEB_CONTENT_SOURCE=api：已完成公共图片优化，跳过 content/ 本地同步");
+  process.exit(0);
 }
 
 fs.rmSync(targetRoot, { recursive: true, force: true });
@@ -92,11 +133,11 @@ for (const rel of assets) {
 fs.mkdirSync(targetRoot, { recursive: true });
 fs.writeFileSync(
   path.join(targetRoot, "asset-manifest.json"),
-  JSON.stringify(manifest, null, 2) + "\n"
+  JSON.stringify(manifest, null, 2) + "\n",
 );
 
 console.log(
   `内容资产同步完成: ${assets.length} 个文件${
     sharp ? `，其中 ${optimized} 个生成 WebP 优化副本` : ""
-  }${isDev ? "（dev 模式，未压缩）" : ""}`
+  }${isDev ? "（dev 模式，未压缩）" : ""}`,
 );

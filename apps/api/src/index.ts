@@ -26,6 +26,7 @@ const noteInput = z.object({
   visibility: z.enum(["owner", "public"]),
   tags: z.array(z.string().max(40)).max(20),
   display_published_at: z.string().datetime({ offset: true }).nullable().optional(),
+  featured: z.union([z.boolean(), z.literal(0), z.literal(1)]).optional(),
   expectedVersion: z.number().int().nonnegative(),
   clientMutationId: z.string().uuid(),
 });
@@ -491,6 +492,9 @@ app.on(["POST", "PATCH"], "/api/v1/notes/:id", async (c) => {
   const displayDate = input.display_published_at === undefined
     ? existingNote?.display_published_at ?? null
     : input.display_published_at === null ? null : new Date(input.display_published_at).toISOString();
+  const featured = input.featured === undefined
+    ? existingNote?.featured ?? 0
+    : input.featured ? 1 : 0;
   const contentChanged = !!existingNote && (
     existingNote.title !== input.title || existingNote.body !== input.body ||
     existingNote.topic_id !== input.topic_id || JSON.stringify(JSON.parse(existingNote.tags)) !== JSON.stringify(input.tags)
@@ -508,6 +512,7 @@ app.on(["POST", "PATCH"], "/api/v1/notes/:id", async (c) => {
     payloadHash,
     displayDate,
     editedAt,
+    featured,
   ];
   if (c.req.method === "POST") {
     if (input.expectedVersion !== 0)
@@ -527,7 +532,7 @@ app.on(["POST", "PATCH"], "/api/v1/notes/:id", async (c) => {
     }
     try {
       await c.env.DB.prepare(
-        "INSERT INTO notes(title,body,topic_id,state,visibility,tags,updated_at,mutation_id,mutation_hash,display_published_at,content_updated_at,id,slug) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO notes(title,body,topic_id,state,visibility,tags,updated_at,mutation_id,mutation_hash,display_published_at,content_updated_at,featured,id,slug) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
       )
         .bind(...values, id, id)
         .run();
@@ -536,10 +541,10 @@ app.on(["POST", "PATCH"], "/api/v1/notes/:id", async (c) => {
       if (existing) return existing;
       throw error;
     }
-    return c.json({ data: { id, version: 1, updated_at: savedAt, content_updated_at: editedAt, display_published_at: displayDate } }, 201);
+    return c.json({ data: { id, version: 1, updated_at: savedAt, content_updated_at: editedAt, display_published_at: displayDate, featured } }, 201);
   }
   const result = await c.env.DB.prepare(
-    "UPDATE notes SET title=?,body=?,topic_id=?,state=?,visibility=?,tags=?,updated_at=?,mutation_id=?,mutation_hash=?,display_published_at=?,content_updated_at=?,version=version+1 WHERE id=? AND version=? AND deleted_at IS NULL AND (?!='archived' OR NOT EXISTS(SELECT 1 FROM build_jobs WHERE status IN ('dispatching','queued','building','deploying')))",
+    "UPDATE notes SET title=?,body=?,topic_id=?,state=?,visibility=?,tags=?,updated_at=?,mutation_id=?,mutation_hash=?,display_published_at=?,content_updated_at=?,featured=?,version=version+1 WHERE id=? AND version=? AND deleted_at IS NULL AND (?!='archived' OR NOT EXISTS(SELECT 1 FROM build_jobs WHERE status IN ('dispatching','queued','building','deploying')))",
   )
     .bind(...values, id, input.expectedVersion, input.state)
     .run();
@@ -556,7 +561,7 @@ app.on(["POST", "PATCH"], "/api/v1/notes/:id", async (c) => {
       409,
     );
   }
-  return c.json({ data: { id, version: input.expectedVersion + 1, updated_at: savedAt, content_updated_at: editedAt, display_published_at: displayDate } });
+  return c.json({ data: { id, version: input.expectedVersion + 1, updated_at: savedAt, content_updated_at: editedAt, display_published_at: displayDate, featured } });
 });
 app.get("/api/v1/trash", async (c) =>
   c.json({

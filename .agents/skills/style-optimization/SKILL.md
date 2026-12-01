@@ -33,16 +33,15 @@ description: >-
 
 | 语义 | Token / 类 | 规则 |
 |------|------------|------|
-| 纸·底色 | `background-light` / `background-dark` | 暖米白，勿纯白刺眼 |
+| 纸·底色 | `background-light` / `background-dark` | 暖米白 `#F6F1EA` / 深墨 `#191715`，勿纯白刺眼 |
 | 墨·文字 | `ink` / `ink-muted` / `ink-soft` | 层级靠透明度与字号 |
-| 点缀 | `primary-*` | 陶土色：标签、徽章、引用左边框 |
-| 安静 CTA | `accent-sage` | 主操作按钮 |
+| 主强调色 | `primary-*` / `accent-sage` | 深苔绿 `#495133` 与鼠尾草 `#526847`（与知识库后台及社媒知识卡同源） |
+| 暖点缀 | `accent-terra` | 陶土色 `#9C4527`：引用左边框与低频暖色点缀 |
 | 思考/链接 | `accent-blue` | `prose a`、信息强调 |
 | 卡片 | `editorial-card` + `surface-*` + `line-*` | 轻边框、弱阴影 |
-| 标题 | `font-display` | Noto Serif SC，`font-semibold` 为主 |
-| 界面 | `font-sans` | Noto Sans SC，导航/元信息/按钮 |
-| 长文 | `prose` + `font-serif` 正文 | 行高 ~1.95，留白充足 |
-| 动效 | `data-reveal` + `RevealController` | 淡入上移，0.75s，忌弹跳/炫技 |
+| 标题 | `font-display` | 系统中文无衬线，`font-semibold` 为主 |
+| 界面与长文 | `font-sans` / `prose` | 系统中文无衬线（零外部字体请求），代码 `font-mono`，行高 ~1.95 |
+| 动效 | 首页首屏 CSS 轻入场 | 正文直接可见，尊重 `prefers-reduced-motion`，忌缩放跳动 |
 
 **禁止**（除非用户明确要求偏离品牌）：
 - 新增强对比色、霓虹渐变、玻璃拟态堆叠

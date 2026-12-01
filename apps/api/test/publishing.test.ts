@@ -437,3 +437,73 @@ test('date-only deployment waits for matching dates and the complete public inve
   assert.equal(state.live[0].displayPublishedAt,dates.a.displayPublishedAt);
  }finally{s.sqlite.close();}
 });
+
+test('featured flag persists without touching edit timestamps and flows through live inventory', async (t) => {
+  const s = await setup();
+  let marker: any = {};
+  t.mock.method(globalThis, 'fetch', async (input: any) =>
+    String(input).includes('api.github.com')
+      ? new Response(null, { status: 204 })
+      : String(input).includes('publication.json')
+        ? Response.json(marker)
+        : new Response('ok', { status: 200 }),
+  );
+  try {
+    const patchRes = await s.request('/api/v1/notes/a', 'PATCH', {
+      title: 'a',
+      body: 'body',
+      topic_id: 'topic',
+      state: 'ready',
+      visibility: 'public',
+      tags: [],
+      featured: true,
+      expectedVersion: 1,
+      clientMutationId: crypto.randomUUID(),
+    });
+    assert.equal(patchRes.status, 200);
+    const patched = (await patchRes.json()).data;
+    assert.equal(patched.featured, 1);
+    assert.equal(patched.content_updated_at, null);
+
+    const legacyPatch = await s.request('/api/v1/notes/a', 'PATCH', {
+      title: 'a',
+      body: 'body',
+      topic_id: 'topic',
+      state: 'ready',
+      visibility: 'public',
+      tags: [],
+      expectedVersion: 2,
+      clientMutationId: crypto.randomUUID(),
+    });
+    assert.equal((await legacyPatch.json()).data.featured, 1);
+
+    const pubRes = await s.publish('a', 'publish', crypto.randomUUID(), 3);
+    assert.equal(pubRes.status, 202);
+    const job = (await pubRes.json()).data;
+    const manifest = s.snapshot();
+    const publishedA = manifest.notes.find((n: any) => n.id === 'a');
+    assert.equal(publishedA.featured, true);
+    assert.equal(manifest.publicationDates.a.featured, true);
+
+    await s.request(`/internal/builds/${job.id}/claim`, 'POST', { runId: '123' });
+    await s.request(`/internal/builds/${job.id}/status`, 'POST', { status: 'deploying' });
+    marker = {
+      jobId: job.id,
+      publicationId: job.publication_id,
+      publicNotes: [
+        { id: 'a', route: 'posts/a', version: 3, featured: true },
+        { id: 'b', route: 'posts/b', version: 1 },
+      ],
+    };
+    const ack = await s.request(`/internal/builds/${job.id}/status`, 'POST', { status: 'succeeded' });
+    assert.equal(ack.status, 200);
+
+    const state = await (await s.request('/api/v1/publishing')).json();
+    const liveA = state.live.find((n: any) => n.id === 'a');
+    const liveB = state.live.find((n: any) => n.id === 'b');
+    assert.equal(liveA.featured, true);
+    assert.equal(liveB.featured, undefined);
+  } finally {
+    s.sqlite.close();
+  }
+});

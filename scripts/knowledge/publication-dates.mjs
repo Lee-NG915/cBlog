@@ -22,12 +22,13 @@ export function applyPublicationDates(model, dates = {}) {
     item.editorialDate = item.displayPublishedAt || item.publishedAt;
     item.updatedAt = iso(date.editedAt);
     if (date.version !== undefined) item.sourceVersion = date.version;
+    if (date.featured !== undefined) item.featured = Boolean(date.featured);
   }
   return model;
 }
 export function assertDateOnlyChange(previous, next) {
   const content = (model) => contentEntries(model).map(({ route, item }) => {
-    const { editorialDate, publishedAt, displayPublishedAt, updatedAt, sourceVersion, ...unchanged } = item;
+    const { editorialDate, publishedAt, displayPublishedAt, updatedAt, sourceVersion, featured: _featured, ...unchanged } = item;
     return [route, unchanged];
   }).sort(([a], [b]) => a.localeCompare(b));
   if (JSON.stringify(content(previous)) !== JSON.stringify(content(next)))

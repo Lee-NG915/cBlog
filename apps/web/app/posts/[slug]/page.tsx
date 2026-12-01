@@ -1,14 +1,15 @@
 import { distinctExcerpt, readingHtml } from "@/lib/content-display";
 import type { Metadata } from "next";
 import Link from "next/link";
+import ArticleDate from "@/components/ArticleDate";
+import ArticleEnhancer from "@/components/ArticleEnhancer";
+import AuthorBioCard from "@/components/AuthorBioCard";
 import BackButton from "@/components/BackButton";
 import DraftBadge from "@/components/DraftBadge";
 import KnowledgeGraphExplorer from "@/components/KnowledgeGraphExplorerLazy";
 import MermaidEnhancer from "@/components/MermaidEnhancer";
 import PostReadingProgress from "@/components/PostReadingProgress";
 import PostTableOfContents from "@/components/PostTableOfContents";
-import { isDraftPreviewEnabled } from "@/lib/content";
-import ArticleDate from "@/components/ArticleDate";
 import {
   docAssetBase,
   getAllCategories,
@@ -16,11 +17,18 @@ import {
   getPostBySlug,
   getAllPostSlugs,
   getPostHeadings,
+  isDraftPreviewEnabled,
   markdownToHtml,
 } from "@/lib/content";
 import { notFound } from "next/navigation";
 import { decodePathSegment } from "@/lib/utils";
-import { getSeoImageUrl, getSiteUrl, siteConfig } from "@/lib/site";
+import {
+  getSeoImageUrl,
+  getSiteUrl,
+  profile,
+  siteConfig,
+  socialPlatformLinks,
+} from "@/lib/site";
 
 interface PostPageProps {
   params: {
@@ -109,16 +117,34 @@ export default async function PostPage({ params }: PostPageProps) {
   const showKnowledgeGraph = post.slug === "ecommerce-knowledge-map";
   const categories = await getAllCategories();
   const allPosts = await getAllPosts();
+  const sameCategoryPosts = allPosts.filter(
+    (item) => item.categorySlug === post.categorySlug,
+  );
+  const currentCategoryIndex = sameCategoryPosts.findIndex(
+    (item) => item.slug === post.slug,
+  );
+  const neighbors = [
+    {
+      post:
+        currentCategoryIndex > 0
+          ? sameCategoryPosts[currentCategoryIndex - 1]
+          : undefined,
+      label: "同主题上一篇",
+    },
+    {
+      post:
+        currentCategoryIndex >= 0
+          ? sameCategoryPosts[currentCategoryIndex + 1]
+          : undefined,
+      label: "同主题下一篇",
+    },
+  ];
   const sidebarCategories = categories
     .filter((category) => category.slug === post.categorySlug)
     .map((category) => ({
       ...category,
-      posts: allPosts
-        .filter(
-          (categoryPost) =>
-            categoryPost.categorySlug === category.slug &&
-            categoryPost.slug !== post.slug,
-        )
+      posts: sameCategoryPosts
+        .filter((categoryPost) => categoryPost.slug !== post.slug)
         .slice(0, 4),
     }));
   const canonicalUrl = getSiteUrl(`/posts/${post.slug}/`);
@@ -135,7 +161,9 @@ export default async function PostPage({ params }: PostPageProps) {
     dateModified: post.updatedAt || post.date || undefined,
     author: {
       "@type": "Person",
-      name: siteConfig.author,
+      name: profile.name,
+      alternateName: siteConfig.author,
+      sameAs: socialPlatformLinks.map((item) => item.href),
     },
     publisher: {
       "@type": "Person",
@@ -155,27 +183,21 @@ export default async function PostPage({ params }: PostPageProps) {
         }}
       />
       <article className="min-w-0">
-        <div data-reveal="fade">
+        <div>
           <BackButton href="/" label="返回首页" />
         </div>
 
         {post.status === "draft" && isDraftPreviewEnabled() && (
-          <div
-            className="mb-6 rounded-lg border border-amber-300/70 bg-amber-50/90 px-4 py-3 font-sans text-sm leading-7 text-amber-950 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-100"
-            data-reveal
-          >
+          <div className="mb-6 rounded-lg border border-amber-300/70 bg-amber-50/90 px-4 py-3 font-sans text-sm leading-7 text-amber-950 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-100">
             本地预览：此文为草稿，只会出现在开发环境，不会部署到线上。
           </div>
         )}
 
         <header className="mb-8 pb-2 sm:mb-10 sm:pb-4">
-          <div
-            className="mb-6 flex flex-wrap items-center gap-3"
-            data-reveal="hero"
-          >
+          <div className="mb-6 flex flex-wrap items-center gap-3">
             <Link
               href={`/categories/${post.categorySlug}`}
-              className="shrink-0 whitespace-nowrap tabular-nums rounded-full bg-primary-50 px-4 py-2 font-sans text-sm font-semibold text-primary-800 transition hover:bg-primary-100 dark:bg-primary-900/30 dark:text-primary-200 dark:hover:bg-primary-900/50"
+              className="shrink-0 whitespace-nowrap rounded-full bg-primary-50 px-4 py-2 font-sans text-sm font-semibold tabular-nums text-primary-800 transition hover:bg-primary-100 dark:bg-primary-900/40 dark:text-primary-200 dark:hover:bg-primary-900/60"
             >
               {post.category}
             </Link>
@@ -185,29 +207,17 @@ export default async function PostPage({ params }: PostPageProps) {
             </span>
           </div>
 
-          <h1
-            className="article-title text-ink dark:text-gray-50"
-            data-reveal="hero"
-            data-reveal-delay="80"
-          >
+          <h1 className="article-title text-ink dark:text-gray-50">
             {post.title}
           </h1>
 
           {excerpt && (
-            <p
-              className="mt-6 max-w-4xl break-words font-sans text-base leading-8 text-ink-muted dark:text-gray-300 sm:text-lg"
-              data-reveal
-              data-reveal-delay="140"
-            >
+            <p className="mt-6 max-w-4xl break-words font-sans text-base leading-8 text-ink-muted dark:text-gray-300 sm:text-lg">
               {excerpt}
             </p>
           )}
 
-          <div
-            className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3"
-            data-reveal
-            data-reveal-delay="180"
-          >
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
             <ArticleDate value={post.date} />
             {post.tags.map((tag) => (
               <span
@@ -235,13 +245,13 @@ export default async function PostPage({ params }: PostPageProps) {
               </details>
             )}
             {showKnowledgeGraph && headings.length > 0 && (
-              <div className="max-w-3xl" data-reveal>
+              <div className="max-w-3xl">
                 <PostTableOfContents headings={headings} title="阅读地图" />
               </div>
             )}
 
             {showKnowledgeGraph && (
-              <div data-reveal>
+              <div>
                 <KnowledgeGraphExplorer />
               </div>
             )}
@@ -249,22 +259,42 @@ export default async function PostPage({ params }: PostPageProps) {
               className={`prose -mx-4 min-w-0 border-y border-line-light bg-surface-light px-4 py-6 shadow-none dark:border-line-dark dark:bg-surface-dark sm:mx-0 sm:rounded-lg sm:border sm:p-8 sm:shadow-editorial ${
                 showKnowledgeGraph ? "lg:p-10" : "lg:p-9"
               }`}
-              data-reveal
               data-post-body
               dangerouslySetInnerHTML={{
                 __html: readingHtml(content),
               }}
             />
             <ArticleDate value={post.updatedAt} edited />
+            <ArticleEnhancer />
             {hasMermaidDiagrams && <MermaidEnhancer />}
+
+            {neighbors.some((item) => item.post) && (
+              <nav aria-label="同主题前后篇" className="grid gap-3 sm:grid-cols-2">
+                {neighbors.map(
+                  ({ post: neighbor, label }) =>
+                    neighbor && (
+                      <Link
+                        key={label}
+                        href={`/posts/${neighbor.slug}`}
+                        className="editorial-card p-5 transition hover:border-primary-300 dark:hover:border-primary-700"
+                      >
+                        <span className="block font-sans text-xs text-ink-soft dark:text-gray-400">
+                          {label}
+                        </span>
+                        <span className="mt-2 block font-display text-base font-semibold text-ink dark:text-gray-100">
+                          {neighbor.title}
+                        </span>
+                      </Link>
+                    ),
+                )}
+              </nav>
+            )}
+
+            <AuthorBioCard />
           </div>
 
           {!showKnowledgeGraph && (
-            <aside
-              className="hidden min-w-0 lg:block"
-              data-reveal
-              data-reveal-delay="140"
-            >
+            <aside className="hidden min-w-0 lg:block">
               <div className="sticky top-24 max-h-[calc(100vh-7rem)] space-y-6 overflow-y-auto pr-1">
                 {headings.length > 0 && (
                   <PostTableOfContents headings={headings} title="文章目录" />
@@ -296,7 +326,7 @@ export default async function PostPage({ params }: PostPageProps) {
                           <span className="font-sans text-sm font-semibold text-ink transition group-hover:text-primary-800 dark:text-gray-100 dark:group-hover:text-primary-200">
                             {category.name}
                           </span>
-                          <span className="shrink-0 whitespace-nowrap tabular-nums rounded-full bg-primary-50 px-2.5 py-1 font-sans text-xs font-medium text-primary-800 dark:bg-primary-900/30 dark:text-primary-200">
+                          <span className="shrink-0 whitespace-nowrap rounded-full bg-primary-50 px-2.5 py-1 font-sans text-xs font-medium tabular-nums text-primary-800 dark:bg-primary-900/40 dark:text-primary-200">
                             {category.count}
                           </span>
                         </Link>
@@ -320,7 +350,7 @@ export default async function PostPage({ params }: PostPageProps) {
                                   }
                                   className={`block rounded-md px-3 py-2 font-sans text-sm leading-5 transition ${
                                     isCurrentPost
-                                      ? "bg-primary-50 font-medium text-primary-800 dark:bg-primary-900/30 dark:text-primary-200"
+                                      ? "bg-primary-50 font-medium text-primary-800 dark:bg-primary-900/40 dark:text-primary-200"
                                       : "text-ink-muted hover:bg-background-light hover:text-primary-800 dark:text-gray-400 dark:hover:bg-background-dark dark:hover:text-primary-200"
                                   }`}
                                 >

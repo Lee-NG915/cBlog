@@ -30,7 +30,7 @@ export default function ShowcaseSection({
   children,
 }: ShowcaseSectionProps) {
   return (
-    <section id={id} className="scroll-mt-28 space-y-6" data-reveal>
+    <section id={id} className="scroll-mt-28 space-y-6">
       <div>
         <p className="editorial-label">{label}</p>
         <h2 className="mt-2 font-display text-3xl font-semibold tracking-normal text-ink dark:text-gray-50 sm:text-4xl">

@@ -65,7 +65,7 @@ export default async function CollectionIndexPage({
 
   return (
     <div className="space-y-8">
-      <header data-reveal="hero">
+      <header>
         <p className="editorial-label">{collection.label}</p>
         <h1 className="mt-3 page-title text-ink dark:text-gray-50">
           {collection.name}
@@ -78,7 +78,7 @@ export default async function CollectionIndexPage({
       </header>
 
       {notes.length === 0 ? (
-        <div className="editorial-card py-16 text-center" data-reveal>
+        <div className="editorial-card py-16 text-center">
           <p className="font-sans text-lg text-ink-muted dark:text-gray-400">
             还没有笔记。
           </p>
@@ -88,8 +88,6 @@ export default async function CollectionIndexPage({
           {notes.map((note, index) => (
             <li
               key={note.slug}
-              data-reveal
-              data-reveal-delay={(index % 4) * 80}
             >
               <Link
                 href={`/${collection.slug}/${note.slug}`}

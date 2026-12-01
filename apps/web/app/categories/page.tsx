@@ -60,7 +60,7 @@ export default async function CategoriesPage() {
 
   return (
     <div className="space-y-8">
-      <header data-reveal="hero">
+      <header>
         <p className="editorial-label">主题与专栏</p>
         <h1 className="mt-3 page-title text-ink dark:text-gray-50">
           主题与专栏
@@ -94,7 +94,7 @@ export default async function CategoriesPage() {
         </section>
       )}
       {activeCategories.length === 0 ? (
-        <div className="editorial-card py-16 text-center" data-reveal>
+        <div className="editorial-card py-16 text-center">
           <p className="font-sans text-lg text-ink-muted dark:text-gray-400">
             还没有公开主题。
           </p>
@@ -112,12 +112,10 @@ export default async function CategoriesPage() {
                   key={category.slug}
                   href={`/categories/${category.slug}`}
                   className="rounded-lg border border-line-light bg-surface-light p-6 shadow-editorial-sm transition hover:border-primary-200 hover:shadow-editorial dark:border-line-dark dark:bg-surface-dark dark:hover:border-primary-800"
-                  data-reveal
-                  data-reveal-delay={(index % 3) * 90}
                 >
                   <div className="mb-5 flex items-start justify-between gap-4">
                     <div className="min-w-0 flex-1">
-                      <h2 className="font-display text-2xl font-bold tracking-normal text-ink dark:text-gray-50">
+                      <h2 className="font-display text-2xl font-semibold tracking-normal text-ink dark:text-gray-50">
                         {category.name}
                       </h2>
                       <p className="mt-2 font-sans text-sm leading-6 text-ink-muted dark:text-gray-300">
@@ -160,7 +158,6 @@ export default async function CategoriesPage() {
           {emptyCategories.length > 0 && (
             <section
               className="editorial-card space-y-4 p-6 sm:p-7"
-              data-reveal
             >
               <div className="space-y-2">
                 <p className="editorial-label">整理中的路径</p>
@@ -186,7 +183,6 @@ export default async function CategoriesPage() {
 
           <section
             className="editorial-card flex flex-wrap items-center gap-x-10 gap-y-6 p-6 sm:p-7"
-            data-reveal
           >
             <div>
               <p className="font-sans text-xs text-ink-soft dark:text-gray-400">

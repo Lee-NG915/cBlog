@@ -217,6 +217,7 @@ function summaryToPost(
     status: "published",
     readingTime: dto.readingMinutes,
     coverImage: dto.coverUrl ?? undefined,
+    ...(dto.featured ? { featured: true } : {}),
     // api 模式无本地文件路径（正文资产已由服务端解析为绝对 URL）
     filePath: "",
   };

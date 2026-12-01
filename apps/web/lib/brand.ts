@@ -110,7 +110,7 @@ export const brandCore = {
       brand: "纸色底",
       token: "background-light / background-dark",
       value: "#F6F1EA / #191715",
-      usage: "整页背景",
+      usage: "整页背景（独立合成层暖色纹理，滚动零重绘）",
     },
     {
       brand: "墨色字",
@@ -119,16 +119,16 @@ export const brandCore = {
       usage: "正文、日期、次要说明",
     },
     {
-      brand: "陶土点缀",
-      token: "primary-*",
-      value: "陶土色系",
-      usage: "分类标签、引用条",
+      brand: "深苔与鼠尾草主色",
+      token: "primary-* / accent-sage",
+      value: "#495133 / #526847 / #EEF2E8",
+      usage: "主操作按钮、分类胶囊、目录激活态与跨端品牌主锚点",
     },
     {
-      brand: "鼠尾草按钮",
-      token: "accent-sage",
-      value: "#667A54",
-      usage: "「开始阅读」这类主按钮",
+      brand: "陶土暖点缀",
+      token: "accent-terra",
+      value: "#9C4527",
+      usage: "引用左边框与低频暖色点缀",
     },
     {
       brand: "青蓝链接",

@@ -1,10 +1,14 @@
-import { siteConfig } from "./site";
+import {
+  siteConfig,
+  socialPlatformLinks,
+  type SocialPlatform,
+} from "./site";
 
 // 导航配置
 export interface NavItem {
   label: string;
   href: string;
-  icon?: string; // 可选：图标名称
+  icon?: string;
 }
 
 export interface CategoryNavItem {
@@ -14,9 +18,11 @@ export interface CategoryNavItem {
 }
 
 export interface SocialLink {
+  id: SocialPlatform;
   label: string;
   href: string;
-  icon: string;
+  icon: SocialPlatform | string;
+  description?: string;
 }
 
 export interface UserProfile {
@@ -28,9 +34,8 @@ export interface UserProfile {
   bio?: string;
 }
 
-// 用户信息（预留字段，后续可以配置）
 export const userProfile: UserProfile = {
-  id: undefined, // 预留字段
+  id: undefined,
   name: siteConfig.author,
   nickname: siteConfig.author,
   email: undefined,
@@ -62,17 +67,13 @@ export const mainNavItems: NavItem[] = [
   },
 ];
 
-// 社交链接（预留字段，后续可以配置）
-export const socialLinks: SocialLink[] = [
-  {
-    label: "GitHub",
-    href: "https://github.com",
-    icon: "github",
-  },
-  // 后续可以添加更多社交链接，如：Twitter、LinkedIn、Email等
-];
+// 跨平台社交链接（与 site.ts 保持单一事实来源）
+export const socialLinks: SocialLink[] = socialPlatformLinks.map((item) => ({
+  id: item.id,
+  label: item.label,
+  href: item.href,
+  icon: item.id,
+  description: item.description,
+}));
 
-// 项目链接（预留字段，后续可以配置）
-export const projectLinks: NavItem[] = [
-  // 后续可以添加项目链接
-];
+export const projectLinks: NavItem[] = [];

@@ -65,6 +65,7 @@ export interface Post {
   status: "published" | "draft";
   readingTime?: number;
   coverImage?: string;
+  featured?: boolean;
   /** 相对 content/ 的源文件路径（服务端渲染随文档资产用，不下发客户端） */
   filePath: string;
 }

@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ArticleDate from "@/components/ArticleDate";
+import ArticleEnhancer from "@/components/ArticleEnhancer";
+import AuthorBioCard from "@/components/AuthorBioCard";
 import BackButton from "@/components/BackButton";
 import MermaidEnhancer from "@/components/MermaidEnhancer";
 import PostReadingProgress from "@/components/PostReadingProgress";
@@ -103,14 +105,13 @@ export default async function CollectionNotePage({
     <>
       <PostReadingProgress />
       <article className="min-w-0">
-        <div data-reveal="fade">
+        <div>
           <BackButton href={`/${collection.slug}`} label="返回笔记目录" />
         </div>
 
         <header className="mb-8 pb-2 sm:mb-10 sm:pb-4">
           <div
             className="mb-6 flex flex-wrap items-center gap-3"
-            data-reveal="hero"
           >
             <span className="rounded-full bg-primary-50 px-4 py-2 font-sans text-sm font-semibold text-primary-800 dark:bg-primary-900/30 dark:text-primary-200">
               {collection.badge}
@@ -123,8 +124,6 @@ export default async function CollectionNotePage({
 
           <h1
             className="article-title text-ink dark:text-gray-50"
-            data-reveal="hero"
-            data-reveal-delay="80"
           >
             {note.title}
           </h1>
@@ -132,8 +131,6 @@ export default async function CollectionNotePage({
           {excerpt && (
             <p
               className="mt-6 max-w-4xl break-words font-sans text-base leading-8 text-ink-muted dark:text-gray-300 sm:text-lg"
-              data-reveal
-              data-reveal-delay="140"
             >
               {excerpt}
             </p>
@@ -150,13 +147,13 @@ export default async function CollectionNotePage({
             )}
             <div
               className="prose -mx-4 min-w-0 border-y border-line-light bg-surface-light px-4 py-6 shadow-none dark:border-line-dark dark:bg-surface-dark sm:mx-0 sm:rounded-lg sm:border sm:p-8 sm:shadow-editorial lg:p-9"
-              data-reveal
               data-post-body
               dangerouslySetInnerHTML={{
                 __html: readingHtml(content),
               }}
             />
             <ArticleDate value={note.updatedAt} edited />
+            <ArticleEnhancer />
             {hasMermaidDiagrams && <MermaidEnhancer />}
             <nav aria-label="专栏前后篇" className="grid gap-3 sm:grid-cols-2">
               {neighbors.map(
@@ -165,7 +162,7 @@ export default async function CollectionNotePage({
                     <Link
                       key={label}
                       href={`/${collection.slug}/${item.slug}`}
-                      className="editorial-card p-5"
+                      className="editorial-card p-5 transition hover:border-primary-300 dark:hover:border-primary-700"
                     >
                       <span className="block text-sm text-ink-muted dark:text-gray-300">
                         {label}
@@ -177,12 +174,11 @@ export default async function CollectionNotePage({
                   ),
               )}
             </nav>
+            <AuthorBioCard />
           </div>
 
           <aside
             className="hidden min-w-0 lg:block"
-            data-reveal
-            data-reveal-delay="140"
           >
             <div className="sticky top-24 max-h-[calc(100vh-7rem)] space-y-6 overflow-y-auto pr-1">
               {headings.length > 0 && (

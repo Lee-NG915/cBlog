@@ -15,6 +15,7 @@ export type Note = {
   updated_at: string;
   display_published_at?: string | null;
   content_updated_at?: string | null;
+  featured?: number;
   deleted_at: string | null;
   source_path: string | null;
 };

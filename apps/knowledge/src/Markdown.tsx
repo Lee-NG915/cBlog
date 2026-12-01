@@ -9,7 +9,8 @@ import {
 } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Copy, Check } from "lucide-react";
+import { Dialog } from "@base-ui/react/dialog";
+import { Copy, Check, X, ExternalLink } from "lucide-react";
 const Diagram = lazy(() => import("./Diagram"));
 export function jumpToHeading(id: string) {
   const params = new URLSearchParams(location.hash.slice(1));
@@ -108,6 +109,9 @@ function Pre({ children }: { children: ReactNode }) {
   );
 }
 export const Markdown = memo(function Markdown({ body }: { body: string }) {
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
+    null,
+  );
   const used = new Map<string, number>();
   const header = (level: number, children: ReactNode) => {
     const base = headingSlug(textOf(children)),
@@ -154,9 +158,16 @@ export const Markdown = memo(function Markdown({ body }: { body: string }) {
           ),
           img: ({ src, alt }) => (
             <figure>
-              <a href={src} target="_blank" rel="noreferrer">
+              <button
+                type="button"
+                className="prose-image-btn"
+                aria-label={`放大查看图片：${alt || "笔记图片"}`}
+                onClick={() =>
+                  src && setLightbox({ src, alt: alt || "笔记图片" })
+                }
+              >
                 <img src={src} alt={alt || "笔记图片"} loading="lazy" />
-              </a>
+              </button>
               {alt && <figcaption>{alt}</figcaption>}
             </figure>
           ),
@@ -183,6 +194,41 @@ export const Markdown = memo(function Markdown({ body }: { body: string }) {
       >
         {body}
       </ReactMarkdown>
+      <Dialog.Root
+        open={!!lightbox}
+        onOpenChange={(open) => {
+          if (!open) setLightbox(null);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Backdrop className="backdrop" />
+          <Dialog.Popup className="dialog image-lightbox">
+            <div className="image-lightbox-head">
+              <Dialog.Title>{lightbox?.alt || "图片预览"}</Dialog.Title>
+              <div className="row">
+                {lightbox?.src && (
+                  <a
+                    href={lightbox.src}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="quiet-link"
+                  >
+                    原图 <ExternalLink size={14} />
+                  </a>
+                )}
+                <Dialog.Close className="icon-button" aria-label="关闭图片预览">
+                  <X size={18} />
+                </Dialog.Close>
+              </div>
+            </div>
+            {lightbox && (
+              <div className="image-lightbox-body">
+                <img src={lightbox.src} alt={lightbox.alt} />
+              </div>
+            )}
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 });

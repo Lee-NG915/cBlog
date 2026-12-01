@@ -120,6 +120,7 @@ export async function prepareSnapshot(
         .slice(0, 160),
       readingMinutes: Math.max(1, Math.ceil(n.body.length / 450)),
       coverUrl: null,
+      ...(n.featured ? { featured: true } : {}),
       contentMarkdown: markdown,
     });
   }

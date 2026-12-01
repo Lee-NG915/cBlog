@@ -297,6 +297,7 @@ async function verifyLive(e: Bindings, j: Job) {
             publishedAt: z.string().datetime({ offset: true }).nullable().optional(),
             displayPublishedAt: z.string().datetime({ offset: true }).nullable().optional(),
             editedAt: z.string().datetime({ offset: true }).nullable().optional(),
+            featured: z.boolean().optional(),
           }),
         )
         .max(2000)

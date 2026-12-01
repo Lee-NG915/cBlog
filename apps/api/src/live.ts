@@ -5,9 +5,10 @@ export type LiveNote = {
   route: string;
   version: number | null;
   contentHash?: string | null;
-    publishedAt?: string | null;
-    displayPublishedAt?: string | null;
-    editedAt?: string | null;
+  publishedAt?: string | null;
+  displayPublishedAt?: string | null;
+  editedAt?: string | null;
+  featured?: boolean;
 };
 export async function lastPublication(env: Bindings) {
   return env.DB.prepare(

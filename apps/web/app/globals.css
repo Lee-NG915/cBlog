@@ -8,26 +8,34 @@
   }
 
   body {
-    @apply bg-background-light text-ink antialiased dark:bg-background-dark dark:text-gray-100;
-    background-image:
-      linear-gradient(115deg, rgba(192, 139, 44, 0.13), transparent 34%),
-      linear-gradient(315deg, rgba(49, 95, 114, 0.11), transparent 32%),
-      repeating-linear-gradient(
-        0deg,
-        rgba(55, 46, 36, 0.035) 0,
-        rgba(55, 46, 36, 0.035) 1px,
-        transparent 1px,
-        transparent 32px
-      );
-    background-attachment: fixed;
+    @apply relative bg-background-light text-ink antialiased dark:bg-background-dark dark:text-gray-100;
     transition:
       background-color 0.3s ease,
       color 0.3s ease;
   }
 
-  .dark body {
+  /* 独立 fixed 合成层承接暖纸底纹，避免 background-attachment: fixed 引发长文滚动重绘 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image:
-      linear-gradient(115deg, rgba(185, 88, 50, 0.1), transparent 34%),
+      linear-gradient(115deg, rgba(82, 104, 71, 0.09), transparent 36%),
+      linear-gradient(315deg, rgba(156, 69, 39, 0.07), transparent 34%),
+      repeating-linear-gradient(
+        0deg,
+        rgba(55, 46, 36, 0.03) 0,
+        rgba(55, 46, 36, 0.03) 1px,
+        transparent 1px,
+        transparent 32px
+      );
+  }
+
+  .dark body::before {
+    background-image:
+      linear-gradient(115deg, rgba(82, 104, 71, 0.12), transparent 36%),
       linear-gradient(315deg, rgba(49, 95, 114, 0.12), transparent 32%);
   }
 
@@ -246,7 +254,7 @@
   }
 
   .prose p {
-    @apply mb-6 font-serif text-ink/90 dark:text-gray-300;
+    @apply mb-6 font-sans text-ink/90 dark:text-gray-300;
     font-size: 1.0625rem;
     line-height: 1.9;
   }
@@ -273,7 +281,7 @@
   }
 
   .prose li {
-    @apply mb-2.5 font-serif text-ink/90 dark:text-gray-300;
+    @apply mb-2.5 font-sans text-ink/90 dark:text-gray-300;
     font-size: 1.0625rem;
     line-height: 1.85;
   }
@@ -286,16 +294,53 @@
     @apply rounded bg-surface-strong px-1.5 py-0.5 font-mono text-sm text-ink dark:bg-gray-800 dark:text-gray-100;
   }
 
+  .prose .code-block-shell {
+    @apply my-6 overflow-hidden rounded-lg border border-[#35322d] bg-[#1e1d1a] dark:border-line-dark dark:bg-[#141311];
+  }
+
+  .prose .code-block-bar {
+    @apply flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-4 py-2 font-mono text-xs text-gray-400;
+  }
+
+  .prose .code-block-lang {
+    @apply select-none tracking-wide text-gray-400;
+  }
+
+  .prose .code-copy-btn {
+    @apply min-h-[30px] rounded-md border border-white/15 bg-white/[0.05] px-2.5 py-1 font-sans text-xs font-medium text-gray-200 transition hover:border-primary-300/60 hover:bg-white/10 hover:text-white data-[copied=true]:border-primary-400 data-[copied=true]:text-primary-200;
+  }
+
   .prose pre {
-    @apply mb-6 max-w-full overflow-x-auto rounded-lg bg-[#1f1c18] p-4 sm:p-6 dark:bg-black;
+    @apply mb-6 max-w-full overflow-x-auto rounded-lg bg-[#1e1d1a] p-4 sm:p-5 dark:bg-[#141311];
     -webkit-overflow-scrolling: touch;
   }
 
+  .prose .code-block-shell pre {
+    @apply mb-0 rounded-none border-0;
+  }
+
   .prose pre code {
-    @apply bg-transparent p-0 text-gray-100;
+    @apply bg-transparent p-0 text-[#ebe6dc];
     white-space: pre;
     overflow-wrap: normal;
     word-break: normal;
+  }
+
+  .prose pre code .tok-comment {
+    color: #8f8a7e;
+    font-style: italic;
+  }
+
+  .prose pre code .tok-string {
+    color: #b8cf9c;
+  }
+
+  .prose pre code .tok-keyword {
+    color: #e2a882;
+  }
+
+  .prose pre code .tok-number {
+    color: #9dc6d8;
   }
 
   .prose .mermaid-figure {
@@ -324,7 +369,7 @@
   }
 
   .prose blockquote {
-    @apply my-6 border-l-4 border-primary-600 bg-primary-50/70 py-4 pl-4 pr-4 font-serif leading-8 text-ink/80 dark:bg-primary-900/20 dark:text-gray-300 sm:pl-5 sm:pr-6;
+    @apply my-6 border-l-4 border-accent-terra bg-surface-strong/75 py-4 pl-4 pr-4 font-sans leading-8 text-ink/85 dark:border-amber-700/80 dark:bg-white/[0.04] dark:text-gray-300 sm:pl-5 sm:pr-6;
   }
 
   .prose table {

@@ -71,6 +71,7 @@ export function BlogPanel({
     return (
       filter === "all" ||
       (filter === "live" && s.live) ||
+      (filter === "featured" && (Boolean(n.featured) || Boolean(s.live?.featured))) ||
       (filter === "draft" && !s.live && !s.active) ||
       (filter === "changed" && s.changed) ||
       (filter === "failed" && s.failed)
@@ -149,6 +150,7 @@ export function BlogPanel({
           >
             <option value="all">全部文章</option>
             <option value="live">已上线</option>
+            <option value="featured">首页精选</option>
             <option value="draft">草稿 / 已下线</option>
             <option value="changed">有未发布修改</option>
             <option value="failed">操作失败</option>
@@ -171,6 +173,8 @@ export function BlogPanel({
                 </button>
                 <p className="muted">
                   {groups.find((g) => g.id === n.topic_id)?.name || "未分类"}
+                  {(Boolean(n.featured) || Boolean(s.live?.featured)) &&
+                    " · 首页精选"}
                 </p>
                 <BlogStatus note={n} state={state} />
               </div>

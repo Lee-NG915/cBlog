@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { mainNavItems } from "@/lib/navigation";
+import { socialPlatformLinks } from "@/lib/site";
+import { SocialPlatformIcon } from "./SocialLinks";
 
 export default function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -79,7 +81,7 @@ export default function MobileNav() {
         <nav
           id="mobile-navigation"
           aria-label="移动端导航"
-          className="absolute right-0 top-12 z-30 w-44 rounded-lg border border-line-light bg-surface-light p-2 shadow-editorial dark:border-line-dark dark:bg-surface-dark"
+          className="absolute right-0 top-12 z-30 w-52 rounded-lg border border-line-light bg-surface-light p-2 shadow-editorial dark:border-line-dark dark:bg-surface-dark"
         >
           {mainNavItems.map((item) => {
             const isActive =
@@ -101,6 +103,27 @@ export default function MobileNav() {
               </Link>
             );
           })}
+
+          <div className="mt-2 border-t border-line-light pt-2 dark:border-line-dark">
+            <p className="px-3 py-1 font-sans text-xs text-ink-soft dark:text-gray-400">
+              其他平台
+            </p>
+            <div className="flex items-center justify-between gap-1 px-1 pt-0.5">
+              {socialPlatformLinks.map((item) => (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`前往 ${item.label} 主页`}
+                  title={item.label}
+                  className="flex h-11 flex-1 items-center justify-center rounded-md text-ink-muted transition hover:bg-background-light hover:text-primary-800 dark:text-gray-300 dark:hover:bg-background-dark dark:hover:text-primary-200"
+                >
+                  <SocialPlatformIcon platform={item.id} />
+                </a>
+              ))}
+            </div>
+          </div>
         </nav>
       )}
     </div>

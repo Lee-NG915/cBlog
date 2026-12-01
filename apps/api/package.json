@@ -7,6 +7,8 @@
     "typecheck": "tsc --noEmit",
     "types": "wrangler types --include-runtime=false --strict-vars=false",
     "build": "wrangler deploy --dry-run --outdir dist",
+    "db:migrate:remote": "NODE_OPTIONS='--import=../../scripts/knowledge/cloudflare-dns-preload.mjs' wrangler d1 migrations apply color-notes-preview --remote",
+    "deploy": "NODE_OPTIONS='--import=../../scripts/knowledge/cloudflare-dns-preload.mjs' wrangler deploy",
     "test": "node --import tsx --test test/*.test.ts"
   },
   "dependencies": {

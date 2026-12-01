@@ -5,10 +5,10 @@ import { brandCore } from "@/lib/brand";
 import { siteConfig } from "@/lib/site";
 
 const description =
-  "认识 Color 手记：一间慢慢写、慢慢读的小书房，以及作者如何看待学习、工程与生活记录。";
+  "Color 手记的设计手记：一间暖纸色与深苔绿的小书房，记录排版取舍、阅读感受与视觉样貌。";
 
 export const metadata: Metadata = {
-  title: "关于我",
+  title: "品牌与设计手记",
   description,
   alternates: {
     canonical: "/brand/",
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     type: "website",
     url: "/brand/",
     siteName: siteConfig.title,
-    title: `关于我 | ${siteConfig.title}`,
+    title: `品牌与设计手记 | ${siteConfig.title}`,
     description,
     locale: "zh_CN",
     images: [
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `关于我 | ${siteConfig.title}`,
+    title: `品牌与设计手记 | ${siteConfig.title}`,
     description,
     images: [siteConfig.ogImage],
   },
@@ -42,8 +42,8 @@ const { page: copy } = brandCore;
 export default function BrandPage() {
   return (
     <div className="pb-16">
-      <header className="mb-12 lg:mb-16" data-reveal="hero">
-        <p className="editorial-label">关于我</p>
+      <header className="mb-12 lg:mb-16">
+        <p className="editorial-label">品牌与设计手记</p>
         <h1 className="mt-4 max-w-4xl font-display text-4xl font-semibold leading-[1.12] tracking-normal text-ink dark:text-gray-50 sm:text-5xl lg:text-6xl">
           {brandCore.tagline}
         </h1>
@@ -63,8 +63,6 @@ export default function BrandPage() {
         <nav
           className="hidden lg:block"
           aria-label="本页目录"
-          data-reveal
-          data-reveal-delay="80"
         >
           <div className="sticky top-28 space-y-1">
             <p className="mb-3 font-sans text-xs text-ink-soft dark:text-gray-400">
@@ -83,7 +81,7 @@ export default function BrandPage() {
         </nav>
 
         <div className="min-w-0 space-y-16 sm:space-y-20">
-          <section id="essence" className="scroll-mt-28 space-y-5" data-reveal>
+          <section id="essence" className="scroll-mt-28 space-y-5">
             <div>
               <p className="editorial-label">{copy.sections.essence.label}</p>
               <h2 className="mt-2 font-display text-3xl font-semibold text-ink dark:text-gray-50">
@@ -112,7 +110,7 @@ export default function BrandPage() {
             </div>
           </section>
 
-          <section id="pursuits" className="scroll-mt-28 space-y-5" data-reveal>
+          <section id="pursuits" className="scroll-mt-28 space-y-5">
             <div>
               <p className="editorial-label">{copy.sections.pursuits.label}</p>
               <h2 className="mt-2 font-display text-3xl font-semibold text-ink dark:text-gray-50">
@@ -127,8 +125,6 @@ export default function BrandPage() {
                 <article
                   key={item.title}
                   className="editorial-card p-6"
-                  data-reveal
-                  data-reveal-delay={(index % 3) * 70}
                 >
                   <h3 className="font-display text-xl font-semibold text-ink dark:text-gray-100">
                     {item.title}
@@ -141,7 +137,7 @@ export default function BrandPage() {
             </div>
           </section>
 
-          <section id="pillars" className="scroll-mt-28 space-y-5" data-reveal>
+          <section id="pillars" className="scroll-mt-28 space-y-5">
             <div>
               <p className="editorial-label">{copy.sections.pillars.label}</p>
               <h2 className="mt-2 font-display text-3xl font-semibold text-ink dark:text-gray-50">
@@ -157,8 +153,6 @@ export default function BrandPage() {
                   key={pillar.slug}
                   href={`/categories/${pillar.slug}`}
                   className="editorial-card flex flex-col p-6 transition hover:border-primary-200 dark:hover:border-primary-800"
-                  data-reveal
-                  data-reveal-delay={(index % 3) * 70}
                 >
                   <h3 className="font-display text-xl font-semibold text-ink dark:text-gray-100">
                     {pillar.name}
@@ -177,7 +171,6 @@ export default function BrandPage() {
           <section
             id="experience"
             className="scroll-mt-28 space-y-5"
-            data-reveal
           >
             <div>
               <p className="editorial-label">
@@ -202,7 +195,7 @@ export default function BrandPage() {
             </ul>
           </section>
 
-          <section className="scroll-mt-28 space-y-4" data-reveal>
+          <section className="scroll-mt-28 space-y-4">
             <div>
               <p className="editorial-label">{copy.sections.look.label}</p>
               <h2 className="mt-2 font-display text-3xl font-semibold text-ink dark:text-gray-50">
@@ -217,7 +210,6 @@ export default function BrandPage() {
 
           <footer
             className="border-t border-line-light pt-10 dark:border-line-dark"
-            data-reveal
           >
             <p className="max-w-2xl font-sans text-base leading-8 text-ink-muted dark:text-gray-400">
               {copy.closing}

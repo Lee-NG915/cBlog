@@ -29,6 +29,8 @@
     "parity:compare": "node scripts/parity-snapshot.mjs compare",
     "knowledge:dev": "pnpm --filter @cblog/knowledge-api exec tsx ../../scripts/knowledge/dev.ts",
     "knowledge:build": "pnpm --filter @cblog/knowledge build && pnpm --filter @cblog/knowledge-api build",
+    "knowledge:migrate:remote": "pnpm --filter @cblog/knowledge-api run db:migrate:remote",
+    "knowledge:deploy": "pnpm knowledge:build && pnpm --filter @cblog/knowledge-api run deploy",
     "knowledge:test": "pnpm --filter @cblog/knowledge-api test",
     "knowledge:ui": "pnpm --filter @cblog/knowledge dev",
     "knowledge:migrate:plan": "pnpm --filter @cblog/knowledge-api exec tsx ../../scripts/knowledge/import.ts --plan",

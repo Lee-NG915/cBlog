@@ -220,6 +220,7 @@ export function publicInventory(model) {
       publishedAt: inventoryDate(p.publishedAt ?? p.editorialDate),
       displayPublishedAt: inventoryDate(p.displayPublishedAt),
       editedAt: inventoryDate(p.updatedAt),
+      ...(p.featured ? { featured: true } : {}),
     })),
     ...(model.collections || []).flatMap((c) =>
       c.items.map((n) => ({

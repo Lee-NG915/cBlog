@@ -1,4 +1,13 @@
 /** @type {import('tailwindcss').Config} */
+const systemSansFontFamily = [
+  "system-ui",
+  "-apple-system",
+  "PingFang SC",
+  "Hiragino Sans GB",
+  "Microsoft YaHei",
+  "sans-serif",
+];
+
 const mapleFontFamily = [
   "Maple Mono NF CN",
   "Maple Mono",
@@ -25,44 +34,29 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: [
-          "system-ui",
-          "-apple-system",
-          "PingFang SC",
-          "Microsoft YaHei",
-          "sans-serif",
-        ],
+        // 全站与后台统一零外部请求的系统中文无衬线栈；保留 display/serif 别名兼容存量排版类
+        sans: systemSansFontFamily,
+        display: systemSansFontFamily,
+        serif: systemSansFontFamily,
         mono: mapleFontFamily,
-        serif: [
-          "system-ui",
-          "-apple-system",
-          "PingFang SC",
-          "Microsoft YaHei",
-          "sans-serif",
-        ],
-        display: [
-          "system-ui",
-          "-apple-system",
-          "PingFang SC",
-          "Microsoft YaHei",
-          "sans-serif",
-        ],
       },
       colors: {
+        // 主强调色与知识库后台 (--sage) 及社媒知识卡 (#495133 深苔绿) 对齐
         primary: {
-          50: "#F8EAE4",
-          100: "#F1D6CC",
-          200: "#E4AF9D",
-          300: "#D4866A",
-          400: "#C76E4C",
-          500: "#B95832",
-          600: "#9C4527",
-          700: "#7E351F",
-          800: "#60291B",
-          900: "#462017",
+          50: "#EEF2E8",
+          100: "#DCE5D2",
+          200: "#BCCCAE",
+          300: "#9BB189",
+          400: "#7E9869",
+          500: "#667A54",
+          600: "#526847",
+          700: "#495133",
+          800: "#394128",
+          900: "#262C1B",
         },
         accent: {
-          sage: "#667A54",
+          sage: "#526847",
+          terra: "#9C4527",
           blue: "#315F72",
           gold: "#C08B2C",
           rose: "#9D4D4D",
@@ -73,7 +67,7 @@ module.exports = {
         },
         surface: {
           light: "#FFFAF3",
-          strong: "#F2E7D8",
+          strong: "#F2ECE1",
           dark: "#24211E",
         },
         ink: {
@@ -82,14 +76,14 @@ module.exports = {
           soft: "#73685D",
         },
         line: {
-          light: "#DED2C1",
-          strong: "#C8B8A2",
+          light: "#DED5C7",
+          strong: "#C8BEAE",
           dark: "#403A34",
         },
       },
       boxShadow: {
-        editorial: "0 18px 50px rgba(72, 52, 35, 0.12)",
-        "editorial-sm": "0 10px 28px rgba(72, 52, 35, 0.08)",
+        editorial: "0 18px 50px rgba(48, 44, 36, 0.10)",
+        "editorial-sm": "0 10px 28px rgba(48, 44, 36, 0.07)",
       },
       transitionProperty: {
         colors: "color, background-color, border-color",
