@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SocialLinks from "@/components/SocialLinks";
 import { getAllCategories, getPostStats } from "@/lib/content";
+import {
+  buildAuthorPersonJsonLd,
+  buildBreadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo-jsonld";
 import { getSiteUrl, profile, siteConfig } from "@/lib/site";
 
 const description =
@@ -48,28 +53,25 @@ export default async function AboutPage() {
     "@type": "ProfilePage",
     url: getSiteUrl("/about/"),
     inLanguage: "zh-CN",
-    mainEntity: {
-      "@type": "Person",
-      name: profile.name,
-      jobTitle: profile.role,
-      description: profile.tagline,
-      email: `mailto:${profile.email}`,
-      url: getSiteUrl("/"),
-      sameAs: [
-        ...profile.socials.map((item) => item.href),
-        ...profile.sites
-          .map((site) => site.url)
-          .filter((url) => !url.includes("github.com/Lee-NG915")),
-      ],
-    },
+    mainEntity: buildAuthorPersonJsonLd({ includeDescription: true }),
   };
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "首页", path: "/" },
+    { name: "关于", path: "/about/" },
+  ]);
 
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(jsonLd),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbJsonLd),
         }}
       />
 

@@ -82,3 +82,13 @@ test("public references resolve legacy links, retained categories survive an emp
   s.manifest.withdrawals = [{ id: "legacy", route: "legacy/chapter" }];
   await assert.rejects(prepareSnapshot(s), /private or missing/);
 });
+
+test("prepareSnapshot honors custom note excerpt and reflects excerpt changes in sourceContentHash", async () => {
+  const withDefault = await prepareSnapshot(snap([note("post-1", "Fallback body summary text.")]));
+  const withCustom = await prepareSnapshot(
+    snap([{ ...note("post-1", "Fallback body summary text."), excerpt: "  Custom meta description for search snippets.  " }]),
+  );
+  assert.equal(withDefault.posts[0].excerpt, "Fallback body summary text.");
+  assert.equal(withCustom.posts[0].excerpt, "Custom meta description for search snippets.");
+  assert.notEqual(withDefault.posts[0].sourceContentHash, withCustom.posts[0].sourceContentHash);
+});

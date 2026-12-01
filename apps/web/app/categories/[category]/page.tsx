@@ -3,6 +3,7 @@ import PostCard from "@/components/PostCard";
 import BackButton from "@/components/BackButton";
 import { getPostsByCategory, getAllCategories } from "@/lib/content";
 import { notFound } from "next/navigation";
+import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo-jsonld";
 import { siteConfig } from "@/lib/site";
 
 interface CategoryPageProps {
@@ -76,9 +77,20 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   }
 
   const posts = await getPostsByCategory(currentCategory.slug);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "首页", path: "/" },
+    { name: "主题与专栏", path: "/categories/" },
+    { name: currentCategory.name, path: `/categories/${currentCategory.slug}/` },
+  ]);
 
   return (
     <div className="space-y-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbJsonLd),
+        }}
+      />
       <div>
         <BackButton href="/categories" label="返回主题" />
       </div>

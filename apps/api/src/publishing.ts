@@ -163,11 +163,27 @@ publishing.post("/", async (c) => {
   const publicationDates = { ...(previous.publicationDates || {}) };
   const priorNote = previous.notes.find((n: { id: string }) => n.id === note.id);
   const priorDate = publicationDates[note.id];
-  const contentHash = await hash(JSON.stringify([note.title, note.body, note.topic_id, JSON.parse(note.tags)]));
-  const priorHash = currentLive?.contentHash || (priorNote && await hash(JSON.stringify([
-    priorNote.title, priorNote.body, priorNote.topic_id,
-    Array.isArray(priorNote.tags) ? priorNote.tags : JSON.parse(priorNote.tags),
-  ])));
+  const contentHash = await hash(
+    JSON.stringify([
+      note.title,
+      note.body,
+      note.topic_id,
+      JSON.parse(note.tags),
+      ...(note.excerpt ? [note.excerpt] : []),
+    ]),
+  );
+  const priorHash =
+    currentLive?.contentHash ||
+    (priorNote &&
+      (await hash(
+        JSON.stringify([
+          priorNote.title,
+          priorNote.body,
+          priorNote.topic_id,
+          Array.isArray(priorNote.tags) ? priorNote.tags : JSON.parse(priorNote.tags),
+          ...(priorNote.excerpt ? [priorNote.excerpt] : []),
+        ]),
+      )));
   const firstPublished = new Date(priorDate?.publishedAt || currentLive?.publishedAt ||
     priorNote?.published_at || metadata.date || priorNote?.updated_at || new Date().toISOString()).toISOString();
   // Keep the original publication date even after withdrawal and later republishing.
@@ -197,6 +213,7 @@ publishing.post("/", async (c) => {
       route,
       title: note.title,
       body: note.body,
+      ...(note.excerpt ? { excerpt: note.excerpt } : {}),
       topic_id: note.topic_id,
       topic_name: topic?.name,
       tags: JSON.parse(note.tags),

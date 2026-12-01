@@ -5,7 +5,7 @@ const PAGE_ITEMS = 30;
 // Match SELECT * below, including import metadata and JSON escaping. D1 returns
 // only the size here; large bodies never enter the Worker just as lookahead.
 const noteFields = [
-  "id", "slug", "title", "body", "topic_id", "state", "visibility", "tags",
+  "id", "slug", "title", "body", "excerpt", "topic_id", "state", "visibility", "tags",
   "version", "updated_at", "deleted_at", "mutation_id", "mutation_hash",
   "source_path", "source_metadata", "display_published_at", "content_updated_at", "featured",
 ];

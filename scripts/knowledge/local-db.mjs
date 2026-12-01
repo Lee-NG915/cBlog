@@ -44,6 +44,8 @@ export function database(filename = path.join(stateDir, "notes.db")) {
   sqlite.exec(readFileSync(path.join(root, "apps/api/migrations/0007_automation.sql"), "utf8"));
   if (!sqlite.prepare("PRAGMA table_info(notes)").all().some((c) => c.name === "featured"))
     sqlite.exec(readFileSync(path.join(root, "apps/api/migrations/0008_featured_notes.sql"), "utf8"));
+  if (!sqlite.prepare("PRAGMA table_info(notes)").all().some((c) => c.name === "excerpt"))
+    sqlite.exec(readFileSync(path.join(root, "apps/api/migrations/0009_note_excerpt.sql"), "utf8"));
   class Statement {
     constructor(sql, values = []) {
       this.sql = sql;

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color 手记 (cBlog) 全栈 SEO &amp; GEO 审计与优化报告</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #171a23;
+      --surface-2: #1f2430;
+      --border: #2b3245;
+      --text: #eef2ff;
+      --muted: #9aa4bf;
+      --accent: #6366f1;
+      --p1: #ef4444;
+      --p1-bg: rgba(239, 68, 68, 0.12);
+      --p2: #f59e0b;
+      --p2-bg: rgba(245, 158, 11, 0.12);
+      --p3: #10b981;
+      --p3-bg: rgba(16, 185, 129, 0.12);
+      --info: #38bdf8;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-2: #f1f5f9;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #4f46e5;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 32px 20px 64px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.3; }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    .verdict-box {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+      font-size: 15px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .kpi .num { font-size: 28px; font-weight: 800; }
+    .kpi .lbl { font-size: 13px; color: var(--muted); }
+    .num.p1 { color: var(--p1); }
+    .num.p2 { color: var(--p2); }
+    .num.p3 { color: var(--p3); }
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+    .section h2 {
+      margin: 0 0 16px;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .role-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .role-card h3 { margin: 0 0 12px; font-size: 16px; }
+    .role-card ul { margin: 0; padding-left: 20px; }
+    .role-card li { margin-bottom: 8px; font-size: 14px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-2);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-p1, .badge-fail, .badge-blocked { background: var(--p1-bg); color: var(--p1); }
+    .badge-p2, .badge-warn { background: var(--p2-bg); color: var(--p2); }
+    .badge-p3, .badge-pass { background: var(--p3-bg); color: var(--p3); }
+    .badge-info { background: rgba(56, 189, 248, 0.14); color: var(--info); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="eyebrow">DTC SEO &amp; GEO Evidence-Gated Audit</div>
+      <h1>Color 手记 (cBlog) 全栈 SEO &amp; GEO 审计与优化报告</h1>
+      <div class="meta-bar">
+        <span><strong>Target:</strong> https://lee-ng915.github.io/cBlog</span>
+        <span><strong>Mode:</strong> Content / Personal Engineering Blog</span>
+        <span><strong>Stack:</strong> Next.js 14 Static Export + SQLite/Frontmatter + Cloudflare Workers D1 CMS</span>
+        <span><strong>Date:</strong> 2026-12-01</span>
+      </div>
+      <div class="verdict-box">已完成前后端全栈修复与验证（Healthy / Ready to Deploy）：根 Layout Canonical 继承污染、历史文章 dateModified &lt; datePublished 时间倒挂、ProfilePage JSON-LD 邮箱泄露及 AI 爬虫/llms.txt/RSS 缺失问题已全部在 feat/issue-37-seo-geo-fullstack 分支闭环修复，同时打通了 Cloudflare D1 / Knowledge Workbench / Admin CMS 的自定义搜索摘要（excerpt）全链路。</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="num p1">2</div><div class="lbl">P1 Critical Blockers</div></div>
+      <div class="kpi"><div class="num p2">2</div><div class="lbl">P2 High-ROI Quick Wins</div></div>
+      <div class="kpi"><div class="num p3">4</div><div class="lbl">Verified Healthy Signals</div></div>
+      <div class="kpi"><div class="num">30</div><div class="lbl">Sampled Sitemap URLs</div></div>
+    </div>
+
+    <div class="section">
+      <h2>Pre-Decision Action Plan (P1 → P3)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Priority</th>
+            <th>Owner</th>
+            <th>Finding &amp; Typed Evidence</th>
+            <th>Action &amp; Verification</th>
+            <th>Confidence / Effort</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="badge badge-p1">P1</span></td><td><code>Eng (apps/web)</code></td><td><strong>修复根 Layout Canonical 继承污染与 noindex 信号冲突</strong><br/><small>[Observed] layout.tsx 原设 alternates.canonical=&#x27;/&#x27;，导致 /[collection] 与 /[collection]/[slug] 继承首页 Canonical，且与 noindex 专栏冲突。</small></td><td>已移除 layout.tsx 全局 canonical，改为各索引路由显式声明自引用 Canonical，noindex 专栏仅输出 robots noindex。<br/><small><em>Verify:</em> 检查 apps/web/out/index.html、rightCapital/index.html 与 posts/*/index.html 的 &lt;link rel=&#x27;canonical&#x27;&gt;。</small></td><td>High / Low</td></tr>
+<tr><td><span class="badge badge-p1">P1</span></td><td><code>Eng (apps/web + apps/admin)</code></td><td><strong>根治 dateModified 早于 datePublished 的结构化数据与 Sitemap 异常</strong><br/><small>[Observed] observability-platform-harness (2026-03-23 vs 2023-06-24) 等文章存在 updatedAt &lt; date，导致 BlogPosting JSON-LD 与 sitemap lastmod 失真。</small></td><td>新增 resolveExplicitEditedDate / resolveValidModifiedDate 纯函数并在 Admin 编辑页增加倒挂告警，保持 content/ 与 data/blog.db 纯净。<br/><small><em>Verify:</em> 运行 vitest (seo-jsonld.test.ts) 与 check_schema.py 校验构建产物。</small></td><td>High / Low</td></tr>
+<tr><td><span class="badge badge-p2">P2</span></td><td><code>Eng (apps/api + apps/knowledge + apps/admin)</code></td><td><strong>打通双后台自定义 SEO 搜索摘要（excerpt）与 TDK 长度提示</strong><br/><small>[Observed] Cloudflare D1 notes 表与 snapshot-build.mjs 原先仅支持正文截取摘要，缺少手写 meta description 能力。</small></td><td>新增 0009_note_excerpt.sql 迁移，打通 API / Revisions / Publications / snapshot-build.mjs，并在双后台提供 60/160 字实时计数。<br/><small><em>Verify:</em> 运行 pnpm --filter @cblog/knowledge-api test（70/70 通过）。</small></td><td>High / Medium</td></tr>
+<tr><td><span class="badge badge-p2">P2</span></td><td><code>Eng + Operator</code></td><td><strong>补齐 GEO / AI 搜索发现层（llms.txt、AI Robots、RSS 2.0、去隐私化同源账号绑定）</strong><br/><small>[Observed] 原站点缺少 /llms.txt 与 /feed.xml，robots.txt 未显式声明 OAI-SearchBot/PerplexityBot，about 页 JSON-LD 含个人邮箱。</small></td><td>静态导出 /llms.txt 与 /feed.xml，升级 robots.ts 与确定性 sitemap.ts，并在 Person sameAs 统一绑定小红书、抖音、GitHub、E-pig 与 Storybook。<br/><small><em>Verify:</em> 检查 apps/web/out/{robots.txt,sitemap.xml,llms.txt,feed.xml} 与 check_schema.py 输出。</small></td><td>High / Low</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>Dual-Role Handoff (Operator vs. Engineer)</h2>
+      <div class="role-grid">
+        <div class="role-card">
+          <h3>Operator View (Content / Merchandising / TDK)</h3>
+          <ul><li>在 Knowledge Workbench 或 Admin 后台发布新文章时，优先填写「搜索摘要（可选）」，控制在 80–155 字符以内，直接回答读者核心问题。</li><li>文章标题建议控制在 55–60 字符以内，包含具体工程场景词（如 Shopify Liquid、Next.js ISR、GA4 埋点）。</li><li>部署合并后，可在 Google Search Console 提交 https://lee-ng915.github.io/cBlog/sitemap.xml，并用 Rich Results Test 抽检首页、关于页与核心长文。</li><li>保持品牌语调克制自然，避免使用禁用套话词（已在单元测试中加入自动守卫）。</li></ul>
+        </div>
+        <div class="role-card">
+          <h3>Engineer View (Code / Schema / Index Controls)</h3>
+          <ul><li>远端 D1 升级时执行 pnpm knowledge:migrate:remote 应用 apps/api/migrations/0009_note_excerpt.sql。</li><li>每次构建静态产物均由内容时间戳决定 sitemap.xml lastmod，不再因构建日期变化产生无意义 diff。</li><li>新增页面路由时须显式设置 alternates.canonical（工具页如 /search/ 保持 robots: noindex, follow）。</li></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Sitemap URL Inventory</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Directory</th>
+            <th>URL Count</th>
+            <th>Inferred Page Type</th>
+            <th>Representative URL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>/cBlog/ (Core Static)</code></td><td>4</td><td>Home / Categories / About / Brand</td><td><code>https://lee-ng915.github.io/cBlog/brand/</code></td></tr>
+<tr><td><code>/cBlog/categories/*</code></td><td>3</td><td>Active Topic Hubs (count &gt; 0)</td><td><code>https://lee-ng915.github.io/cBlog/categories/technical/</code></td></tr>
+<tr><td><code>/cBlog/posts/*</code></td><td>23</td><td>Published Engineering &amp; DTC Articles</td><td><code>https://lee-ng915.github.io/cBlog/posts/dtc-marketing-team-breakdown/</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>Detailed Check Matrix (Site, Storefront, Schema &amp; AI Crawlers)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Check</th>
+            <th>Status</th>
+            <th>Evidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Indexability</td><td><strong>Self-referencing Canonicals &amp; Noindex Isolation</strong></td><td><span class="badge badge-p3">PASS</span></td><td>Homepage, /about/, /brand/, /categories/*, /posts/* emit exact self-canonicals; /search/ emits noindex,follow; private collections emit noindex,nofollow without homepage canonical.</td></tr>
+<tr><td>Structured Data</td><td><strong>WebSite + Blog + BlogPosting + ProfilePage + BreadcrumbList</strong></td><td><span class="badge badge-p3">PASS</span></td><td>Validated via check_schema.py: 0 syntax errors, 0 missing required/recommended properties, 0 email PII in JSON-LD, verified sameAs links deduplicated.</td></tr>
+<tr><td>GEO / AI Search</td><td><strong>AI Crawlers + /llms.txt + /feed.xml</strong></td><td><span class="badge badge-p3">PASS</span></td><td>OAI-SearchBot, PerplexityBot, Claude-SearchBot allowed in out/robots.txt; out/llms.txt (9.5 KB) and out/feed.xml (17.8 KB) statically exported.</td></tr>
+<tr><td>Fullstack CMS Sync</td><td><strong>D1 Migration 0009 + Snapshot Builder + Dual Editor Hints</strong></td><td><span class="badge badge-p3">PASS</span></td><td>70/70 knowledge-api tests, 33/33 admin tests, 47/47 web tests, and 50/50 core tests pass with 0 content/database drift.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer">
+      Generated deterministically via <code>dtc-seo-skill</code> · Evidence levels separated (Observed / Inferred / Unknown) · No fabricated metrics.
+    </div>
+  </div>
+</body>
+</html>

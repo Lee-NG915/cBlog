@@ -3,6 +3,7 @@ export type Note = {
   slug: string;
   title: string;
   body: string;
+  excerpt?: string | null;
   topic_id: string | null;
   state: "draft" | "ready" | "archived";
   visibility: "owner" | "public";

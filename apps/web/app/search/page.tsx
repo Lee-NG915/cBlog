@@ -8,6 +8,7 @@ import {
 export const metadata: Metadata = {
   title: "搜索手记",
   description: "在公开文章和专栏中寻找关键词、主题与记录。",
+  robots: { index: false, follow: true },
   alternates: { canonical: "/search/" },
 };
 export default async function SearchPage() {

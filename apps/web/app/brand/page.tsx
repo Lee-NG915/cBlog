@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import BrandVisualPreview from "@/components/brand/BrandVisualPreview";
 import { brandCore } from "@/lib/brand";
+import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo-jsonld";
 import { siteConfig } from "@/lib/site";
 
 const description =
@@ -40,8 +41,19 @@ export const metadata: Metadata = {
 const { page: copy } = brandCore;
 
 export default function BrandPage() {
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "首页", path: "/" },
+    { name: "品牌与设计手记", path: "/brand/" },
+  ]);
+
   return (
     <div className="pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbJsonLd),
+        }}
+      />
       <header className="mb-12 lg:mb-16">
         <p className="editorial-label">品牌与设计手记</p>
         <h1 className="mt-4 max-w-4xl font-display text-4xl font-semibold leading-[1.12] tracking-normal text-ink dark:text-gray-50 sm:text-5xl lg:text-6xl">

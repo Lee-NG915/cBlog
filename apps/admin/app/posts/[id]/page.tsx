@@ -435,10 +435,17 @@ export default function PostEditorPage({
               }}
               placeholder="留空表示未设置"
             />
+            {updatedAt.trim() &&
+            date.trim() &&
+            new Date(updatedAt).getTime() < new Date(date).getTime() ? (
+              <p className="mt-1 text-xs text-amber-700">
+                提示：更新时间早于发布日期，公开页结构化数据会自动对齐为发布日期。
+              </p>
+            ) : null}
           </div>
           <div>
             <label className="label" htmlFor="post-excerpt">
-              摘要
+              摘要（搜索描述 · {excerpt.trim().length}/160 字）
             </label>
             <textarea
               id="post-excerpt"
@@ -448,7 +455,12 @@ export default function PostEditorPage({
                 setExcerpt(event.target.value);
                 setDirty(true);
               }}
+              placeholder="建议 80–155 字，用于搜索结果摘要与分享卡片"
             />
+            <p className="mt-1 text-xs text-slate-500">
+              标题 {title.trim().length}/60 字
+              {title.trim().length > 60 ? "（偏长，搜索结果可能截断）" : ""}
+            </p>
           </div>
           <div>
             <label className="label" htmlFor="post-tags">

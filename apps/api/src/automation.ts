@@ -12,6 +12,7 @@ const SOURCE_KEY = /^[a-z0-9](?:[a-z0-9_-]{0,118}[a-z0-9])?$/;
 const draftInput = z.object({
   title: z.string().trim().min(1).max(200),
   body: z.string(),
+  excerpt: z.string().trim().max(320).nullable().optional(),
   topic_id: z.string().min(1).max(100).nullable(),
   tags: z.array(z.string().max(40)).max(20),
   display_published_at: z.string().datetime({ offset: true }).nullable().optional(),
@@ -78,6 +79,7 @@ async function sourceNote(env: AutomationBindings, sourceKey: string) {
 function metadata(note: SourceNote, requestUrl: string) {
   return {
     sourceKey: note.source_key, id: note.id, title: note.title, topic_id: note.topic_id,
+    excerpt: note.excerpt ?? null,
     state: note.state, visibility: note.visibility, version: note.version,
     updated_at: note.updated_at, display_published_at: note.display_published_at ?? null,
     admin_url: adminUrl(requestUrl, note), writable: !note.protected, protected_reason: protection(note),
@@ -163,21 +165,22 @@ automation.put("/drafts/:sourceKey", async (c) => {
   const now = new Date().toISOString();
   const displayDate = input.display_published_at === undefined ? current?.display_published_at ?? null
     : input.display_published_at === null ? null : new Date(input.display_published_at).toISOString();
-  const changed = current && (current.title !== input.title || current.body !== input.body || current.topic_id !== input.topic_id || current.tags !== JSON.stringify(input.tags));
+  const excerpt = input.excerpt === undefined ? current?.excerpt ?? null : (input.excerpt && input.excerpt.trim() ? input.excerpt.trim() : null);
+  const changed = current && (current.title !== input.title || current.body !== input.body || (current.excerpt ?? null) !== excerpt || current.topic_id !== input.topic_id || current.tags !== JSON.stringify(input.tags));
   const editedAt = changed ? now : current?.content_updated_at ?? null;
-  const values = [input.title, input.body, input.topic_id, JSON.stringify(input.tags), now, input.clientMutationId, payloadHash, displayDate, editedAt];
+  const values = [input.title, input.body, excerpt, input.topic_id, JSON.stringify(input.tags), now, input.clientMutationId, payloadHash, displayDate, editedAt];
   try {
     if (!current) {
       // Plain INSERT (never OR REPLACE) plus the binding share a transaction.
       // Existing ordinary notes and simultaneous source claims fail atomically.
       await c.env.DB.batch([
-        c.env.DB.prepare(`INSERT INTO notes(title,body,topic_id,tags,updated_at,mutation_id,mutation_hash,display_published_at,content_updated_at,id,slug,state,visibility)
-          VALUES(?,?,?,?,?,?,?,?,?,?,?,'draft','owner')`).bind(...values, id, id),
+        c.env.DB.prepare(`INSERT INTO notes(title,body,excerpt,topic_id,tags,updated_at,mutation_id,mutation_hash,display_published_at,content_updated_at,id,slug,state,visibility)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,'draft','owner')`).bind(...values, id, id),
         c.env.DB.prepare("INSERT INTO automation_sources(source_key,note_id,created_at) VALUES(?,?,?)").bind(sourceKey, id, now),
       ]);
       return receipt(1, false, 1, true);
     }
-    const result = await c.env.DB.prepare(`UPDATE notes SET title=?,body=?,topic_id=?,tags=?,updated_at=?,mutation_id=?,mutation_hash=?,display_published_at=?,content_updated_at=?,version=version+1
+    const result = await c.env.DB.prepare(`UPDATE notes SET title=?,body=?,excerpt=?,topic_id=?,tags=?,updated_at=?,mutation_id=?,mutation_hash=?,display_published_at=?,content_updated_at=?,version=version+1
       WHERE id=? AND version=? AND NOT ${protectedSql}
       AND EXISTS(SELECT 1 FROM automation_sources s WHERE s.source_key=? AND s.note_id=notes.id)
       AND (? IS NULL OR EXISTS(SELECT 1 FROM groups WHERE id=? AND kind='topic'))`)
