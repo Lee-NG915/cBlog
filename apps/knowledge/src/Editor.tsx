@@ -617,6 +617,22 @@ export function Editor({
                 }
               />
             </label>
+            <label>
+              搜索摘要（可选）
+              <textarea
+                rows={3}
+                maxLength={320}
+                placeholder="留空则发布时取正文前段作为页面描述"
+                value={e.note.excerpt ?? ""}
+                onChange={(event) =>
+                  e.change({ excerpt: event.target.value || null })
+                }
+              />
+            </label>
+            <small>
+              标题 {e.note.title.trim().length}/60 字 · 摘要{" "}
+              {(e.note.excerpt ?? "").trim().length}/160 字（用于搜索引擎与分享卡片描述）。
+            </small>
             <DisplayDatePicker value={e.note.display_published_at} onChange={value=>e.change({display_published_at:value})}/>
             <small id="display-date-help">
               按 UTC+8 设置，用于博客显示与排序；留空沿用首次发布时间。

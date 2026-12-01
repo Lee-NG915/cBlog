@@ -23,11 +23,19 @@ import {
 import { notFound } from "next/navigation";
 import { decodePathSegment } from "@/lib/utils";
 import {
+  resolveExplicitEditedDate,
+  resolveValidModifiedDate,
+} from "@/lib/publication-date";
+import {
+  buildAuthorPersonJsonLd,
+  buildBreadcrumbJsonLd,
+  getWebsiteEntityId,
+  serializeJsonLd,
+} from "@/lib/seo-jsonld";
+import {
   getSeoImageUrl,
   getSiteUrl,
-  profile,
   siteConfig,
-  socialPlatformLinks,
 } from "@/lib/site";
 
 interface PostPageProps {
@@ -77,7 +85,7 @@ export async function generateMetadata({
       description,
       locale: "zh_CN",
       publishedTime: post.date || undefined,
-      modifiedTime: post.updatedAt || post.date || undefined,
+      modifiedTime: resolveValidModifiedDate(post.date, post.updatedAt),
       authors: [siteConfig.author],
       tags: post.tags,
       images: [
@@ -149,6 +157,7 @@ export default async function PostPage({ params }: PostPageProps) {
     }));
   const canonicalUrl = getSiteUrl(`/posts/${post.slug}/`);
   const image = getSeoImageUrl(post.coverImage);
+  const authorEntity = buildAuthorPersonJsonLd();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -157,20 +166,22 @@ export default async function PostPage({ params }: PostPageProps) {
     image: getSiteUrl(image),
     url: canonicalUrl,
     mainEntityOfPage: canonicalUrl,
+    inLanguage: "zh-CN",
     datePublished: post.date || undefined,
-    dateModified: post.updatedAt || post.date || undefined,
-    author: {
-      "@type": "Person",
-      name: profile.name,
-      sameAs: socialPlatformLinks.map((item) => item.href),
-    },
-    publisher: {
-      "@type": "Person",
-      name: siteConfig.author,
+    dateModified: resolveValidModifiedDate(post.date, post.updatedAt),
+    author: authorEntity,
+    publisher: authorEntity,
+    isPartOf: {
+      "@id": getWebsiteEntityId(),
     },
     articleSection: post.category,
     keywords: post.tags.join(", "),
   };
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "首页", path: "/" },
+    { name: post.category, path: `/categories/${post.categorySlug}/` },
+    { name: post.title, path: `/posts/${post.slug}/` },
+  ]);
 
   return (
     <>
@@ -178,7 +189,13 @@ export default async function PostPage({ params }: PostPageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(jsonLd),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbJsonLd),
         }}
       />
       <article className="min-w-0">
@@ -263,7 +280,10 @@ export default async function PostPage({ params }: PostPageProps) {
                 __html: readingHtml(content),
               }}
             />
-            <ArticleDate value={post.updatedAt} edited />
+            <ArticleDate
+              value={resolveExplicitEditedDate(post.date, post.updatedAt)}
+              edited
+            />
             <ArticleEnhancer />
             {hasMermaidDiagrams && <MermaidEnhancer />}
 

@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import FeaturedPost from "@/components/FeaturedPost";
 import InfinitePostList from "@/components/InfinitePostList";
-import { publicationDate } from "@/lib/publication-date";
+import {
+  publicationDate,
+  resolveValidModifiedDate,
+} from "@/lib/publication-date";
 import {
   getAllCategories,
   getAllPosts,
@@ -10,11 +14,22 @@ import {
   type Post,
 } from "@/lib/content";
 import {
+  buildAuthorPersonJsonLd,
+  buildWebSiteJsonLd,
+  getWebsiteEntityId,
+  serializeJsonLd,
+} from "@/lib/seo-jsonld";
+import {
   getSiteUrl,
   profile,
   siteConfig,
-  socialPlatformLinks,
 } from "@/lib/site";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 const FALLBACK_FEATURED_SLUGS = [
   "storefront-monorepo-architecture",
@@ -71,26 +86,26 @@ export default async function Home() {
     .filter((post) => post.slug !== primaryFeatured?.slug)
     .map(toPostSummary);
 
+  const websiteJsonLd = buildWebSiteJsonLd();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Blog",
+    "@id": `${getSiteUrl("/")}#blog`,
     name: siteConfig.title,
     description: siteConfig.description,
     url: getSiteUrl("/"),
     inLanguage: "zh-CN",
-    author: {
-      "@type": "Person",
-      name: profile.name,
-      jobTitle: profile.role,
-      sameAs: socialPlatformLinks.map((item) => item.href),
+    isPartOf: {
+      "@id": getWebsiteEntityId(),
     },
+    author: buildAuthorPersonJsonLd(),
     blogPost: posts.slice(0, 10).map((post) => ({
       "@type": "BlogPosting",
       headline: post.title,
       description: post.excerpt || siteConfig.description,
       url: getSiteUrl(`/posts/${post.slug}/`),
       datePublished: post.date || undefined,
-      dateModified: post.updatedAt || post.date || undefined,
+      dateModified: resolveValidModifiedDate(post.date, post.updatedAt),
     })),
   };
 
@@ -99,7 +114,13 @@ export default async function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(websiteJsonLd),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(jsonLd),
         }}
       />
       <div className="space-y-12 sm:space-y-16">

@@ -51,6 +51,7 @@ export function useEditor(initial: Note, onSaved: (n: Note) => void) {
         body: JSON.stringify({
           title: snapshot.title,
           body: snapshot.body,
+          ...(snapshot.excerpt !== undefined ? { excerpt: snapshot.excerpt ?? null } : {}),
           topic_id: snapshot.topic_id,
           state: snapshot.state,
           visibility: snapshot.visibility,
@@ -65,7 +66,7 @@ export function useEditor(initial: Note, onSaved: (n: Note) => void) {
       };
     const mutation = pending.current;
     try {
-      const r = await api<{ data: { version: number; updated_at?: string; content_updated_at?: string | null; featured?: number } }>(
+      const r = await api<{ data: { version: number; updated_at?: string; content_updated_at?: string | null; featured?: number; excerpt?: string | null } }>(
         "/notes/" + snapshot.id,
         {
           method: version.current === 0 ? "POST" : "PATCH",
@@ -79,6 +80,7 @@ export function useEditor(initial: Note, onSaved: (n: Note) => void) {
         ...(r.data.updated_at ? { updated_at: r.data.updated_at } : {}),
         ...(r.data.content_updated_at !== undefined ? { content_updated_at: r.data.content_updated_at } : {}),
         ...(r.data.featured !== undefined ? { featured: r.data.featured } : {}),
+        ...(r.data.excerpt !== undefined ? { excerpt: r.data.excerpt } : {}),
       };
       const next = { ...current.current, ...serverTimes, version: version.current };
       current.current = next;

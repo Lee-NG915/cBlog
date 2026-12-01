@@ -642,3 +642,48 @@ test("snapshot history reports the latest job even outside the recent 30 build j
     assert.equal(rows.some((p: any) => "manifest" in p),false);
   } finally { s.close(); }
 });
+
+test("custom SEO excerpt persists across note reads, revisions, corpus, and publication manifests", async () => {
+  const s = await setup();
+  try {
+    const created = await s.create("seo-note", {
+      state: "ready",
+      visibility: "public",
+      excerpt: "手写搜索摘要：记录一次 Next.js 静态构建排查。",
+    });
+    assert.equal(created.status, 201);
+    const fetched = (await (await s.request("/api/v1/notes/seo-note")).json()).data;
+    assert.equal(fetched.excerpt, "手写搜索摘要：记录一次 Next.js 静态构建排查。");
+
+    const updated = await s.request("/api/v1/notes/seo-note", "PATCH", {
+      title: "测试笔记",
+      body: "## 正文\n秘密资料",
+      excerpt: "更新后的搜索摘要：保留在 160 字以内。",
+      topic_id: "topic",
+      state: "ready",
+      visibility: "public",
+      tags: [],
+      expectedVersion: 1,
+      clientMutationId: crypto.randomUUID(),
+    });
+    assert.equal(updated.status, 200);
+
+    const corpus = await (await s.request("/api/v1/corpus")).json();
+    assert.equal(corpus.data[0].excerpt, "更新后的搜索摘要：保留在 160 字以内。");
+
+    const revisions = (await (await s.request("/api/v1/notes/seo-note/revisions")).json()).data;
+    assert.equal(JSON.parse(revisions[0].snapshot).excerpt, "更新后的搜索摘要：保留在 160 字以内。");
+
+    const pub = await s.request("/api/v1/publications", "POST", {
+      expectedRevision: corpus.revision,
+      noteIds: ["seo-note"],
+    });
+    assert.equal(pub.status, 201);
+    const manifest = JSON.parse(
+      s.sqlite.prepare("SELECT manifest FROM publications ORDER BY id DESC LIMIT 1").get().manifest,
+    );
+    assert.equal(manifest.notes[0].excerpt, "更新后的搜索摘要：保留在 160 字以内。");
+  } finally {
+    s.close();
+  }
+});

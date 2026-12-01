@@ -21,6 +21,7 @@ export const app = new Hono<{ Bindings: Bindings }>();
 const noteInput = z.object({
   title: z.string().trim().min(1).max(200),
   body: z.string().max(262144),
+  excerpt: z.string().trim().max(320).nullable().optional(),
   topic_id: z.string().nullable(),
   state: z.enum(["draft", "ready", "archived"]),
   visibility: z.enum(["owner", "public"]),
@@ -495,14 +496,19 @@ app.on(["POST", "PATCH"], "/api/v1/notes/:id", async (c) => {
   const featured = input.featured === undefined
     ? existingNote?.featured ?? 0
     : input.featured ? 1 : 0;
+  const excerpt = input.excerpt === undefined
+    ? existingNote?.excerpt ?? null
+    : input.excerpt && input.excerpt.trim() ? input.excerpt.trim() : null;
   const contentChanged = !!existingNote && (
     existingNote.title !== input.title || existingNote.body !== input.body ||
+    (existingNote.excerpt ?? null) !== excerpt ||
     existingNote.topic_id !== input.topic_id || JSON.stringify(JSON.parse(existingNote.tags)) !== JSON.stringify(input.tags)
   );
   const editedAt = contentChanged ? savedAt : existingNote?.content_updated_at ?? null;
   const values = [
     input.title,
     input.body,
+    excerpt,
     input.topic_id,
     input.state,
     input.visibility,
@@ -532,7 +538,7 @@ app.on(["POST", "PATCH"], "/api/v1/notes/:id", async (c) => {
     }
     try {
       await c.env.DB.prepare(
-        "INSERT INTO notes(title,body,topic_id,state,visibility,tags,updated_at,mutation_id,mutation_hash,display_published_at,content_updated_at,featured,id,slug) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO notes(title,body,excerpt,topic_id,state,visibility,tags,updated_at,mutation_id,mutation_hash,display_published_at,content_updated_at,featured,id,slug) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
       )
         .bind(...values, id, id)
         .run();
@@ -541,10 +547,10 @@ app.on(["POST", "PATCH"], "/api/v1/notes/:id", async (c) => {
       if (existing) return existing;
       throw error;
     }
-    return c.json({ data: { id, version: 1, updated_at: savedAt, content_updated_at: editedAt, display_published_at: displayDate, featured } }, 201);
+    return c.json({ data: { id, version: 1, updated_at: savedAt, content_updated_at: editedAt, display_published_at: displayDate, featured, excerpt } }, 201);
   }
   const result = await c.env.DB.prepare(
-    "UPDATE notes SET title=?,body=?,topic_id=?,state=?,visibility=?,tags=?,updated_at=?,mutation_id=?,mutation_hash=?,display_published_at=?,content_updated_at=?,featured=?,version=version+1 WHERE id=? AND version=? AND deleted_at IS NULL AND (?!='archived' OR NOT EXISTS(SELECT 1 FROM build_jobs WHERE status IN ('dispatching','queued','building','deploying')))",
+    "UPDATE notes SET title=?,body=?,excerpt=?,topic_id=?,state=?,visibility=?,tags=?,updated_at=?,mutation_id=?,mutation_hash=?,display_published_at=?,content_updated_at=?,featured=?,version=version+1 WHERE id=? AND version=? AND deleted_at IS NULL AND (?!='archived' OR NOT EXISTS(SELECT 1 FROM build_jobs WHERE status IN ('dispatching','queued','building','deploying')))",
   )
     .bind(...values, id, input.expectedVersion, input.state)
     .run();
@@ -561,7 +567,7 @@ app.on(["POST", "PATCH"], "/api/v1/notes/:id", async (c) => {
       409,
     );
   }
-  return c.json({ data: { id, version: input.expectedVersion + 1, updated_at: savedAt, content_updated_at: editedAt, display_published_at: displayDate, featured } });
+  return c.json({ data: { id, version: input.expectedVersion + 1, updated_at: savedAt, content_updated_at: editedAt, display_published_at: displayDate, featured, excerpt } });
 });
 app.get("/api/v1/trash", async (c) =>
   c.json({
@@ -754,7 +760,7 @@ app.post("/api/v1/publications", async (c) => {
     ), included AS (
       SELECT json_object('id',n.id,'slug',CASE WHEN n.source_path LIKE 'content/posts/%'
         THEN COALESCE(json_extract(n.source_metadata,'$.slug'),n.slug) ELSE n.slug END,
-        'title',n.title,'body',n.body,'topic_id',n.topic_id,'topic_name',(SELECT name FROM groups WHERE id=n.topic_id),
+        'title',n.title,'body',n.body,'excerpt',n.excerpt,'topic_id',n.topic_id,'topic_name',(SELECT name FROM groups WHERE id=n.topic_id),
         'tags',json(n.tags),'version',n.version,'updated_at',n.updated_at,
         'display_published_at',n.display_published_at,'content_updated_at',n.content_updated_at) AS note
       FROM current_public n, inputs i WHERE i.chosen IS NULL OR n.id IN (SELECT value FROM json_each(i.chosen))

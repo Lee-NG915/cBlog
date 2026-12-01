@@ -6,6 +6,8 @@ import {
   getCollection,
   getCollectionNotes,
 } from "@/lib/content";
+import { buildBreadcrumbJsonLd, serializeJsonLd } from "@/lib/seo-jsonld";
+import { siteConfig } from "@/lib/site";
 import { decodePathSegment } from "@/lib/utils";
 
 interface CollectionPageProps {
@@ -44,11 +46,24 @@ export async function generateMetadata({
     return { title: "专栏不存在" };
   }
 
+  const canonicalPath = `/${collection.slug}/`;
+
   return {
     title: collection.name,
     ...(collection.noindex
       ? { robots: { index: false, follow: false } }
-      : { description: collection.description }),
+      : {
+          description: collection.description,
+          alternates: { canonical: canonicalPath },
+          openGraph: {
+            type: "website",
+            url: canonicalPath,
+            siteName: siteConfig.title,
+            title: `${collection.name} | ${siteConfig.title}`,
+            description: collection.description,
+            locale: "zh_CN",
+          },
+        }),
   };
 }
 
@@ -62,9 +77,24 @@ export default async function CollectionIndexPage({
   }
 
   const notes = await getCollectionNotes(collection.slug);
+  const breadcrumbJsonLd = !collection.noindex
+    ? buildBreadcrumbJsonLd([
+        { name: "首页", path: "/" },
+        { name: "主题与专栏", path: "/categories/" },
+        { name: collection.name, path: `/${collection.slug}/` },
+      ])
+    : null;
 
   return (
     <div className="space-y-8">
+      {breadcrumbJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd(breadcrumbJsonLd),
+          }}
+        />
+      )}
       <header>
         <p className="editorial-label">{collection.label}</p>
         <h1 className="mt-3 page-title text-ink dark:text-gray-50">

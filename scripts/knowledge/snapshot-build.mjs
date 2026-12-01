@@ -94,6 +94,7 @@ export async function prepareSnapshot(
             n.body,
             n.topic_id,
             Array.isArray(n.tags) ? n.tags : JSON.parse(n.tags),
+            ...(n.excerpt ? [n.excerpt] : []),
           ]),
         )
         .digest("hex"),
@@ -109,15 +110,18 @@ export async function prepareSnapshot(
       categorySlug: n.topic_id,
       categoryName: category.name,
       tags: Array.isArray(n.tags) ? n.tags : JSON.parse(n.tags),
-      excerpt: n.body
-        .replace(/```[\s\S]*?```/g, "")
-        .split("\n")
-        .filter((line) => !/^\s*(?:#|\||>|!\[)/.test(line) && line.trim())
-        .join(" ")
-        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-        .replace(/[*`_]/g, "")
-        .replace(/\s+/g, " ")
-        .slice(0, 160),
+      excerpt:
+        typeof n.excerpt === "string" && n.excerpt.trim()
+          ? n.excerpt.trim().slice(0, 200)
+          : n.body
+              .replace(/```[\s\S]*?```/g, "")
+              .split("\n")
+              .filter((line) => !/^\s*(?:#|\||>|!\[)/.test(line) && line.trim())
+              .join(" ")
+              .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+              .replace(/[*`_]/g, "")
+              .replace(/\s+/g, " ")
+              .slice(0, 160),
       readingMinutes: Math.max(1, Math.ceil(n.body.length / 450)),
       coverUrl: null,
       ...(n.featured ? { featured: true } : {}),

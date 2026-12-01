@@ -16,6 +16,17 @@ import {
   getCollectionNotes,
 } from "@/lib/content";
 import { getPostHeadings, markdownToHtml } from "@/lib/content";
+import {
+  resolveExplicitEditedDate,
+  resolveValidModifiedDate,
+} from "@/lib/publication-date";
+import {
+  buildAuthorPersonJsonLd,
+  buildBreadcrumbJsonLd,
+  getWebsiteEntityId,
+  serializeJsonLd,
+} from "@/lib/seo-jsonld";
+import { getSiteUrl, siteConfig } from "@/lib/site";
 import { decodePathSegment } from "@/lib/utils";
 
 interface CollectionNotePageProps {
@@ -66,11 +77,27 @@ export async function generateMetadata({
     return { title: "笔记不存在" };
   }
 
+  const canonicalPath = `/${collection.slug}/${note.slug}/`;
+  const modifiedTime = resolveValidModifiedDate(note.date, note.updatedAt);
+
   return {
     title: note.title,
     description: note.excerpt,
-    openGraph: { type: "article", publishedTime: note.date || undefined, modifiedTime: note.updatedAt || note.date || undefined },
-    ...(collection.noindex ? { robots: { index: false, follow: false } } : {}),
+    ...(collection.noindex
+      ? { robots: { index: false, follow: false } }
+      : {
+          alternates: { canonical: canonicalPath },
+        }),
+    openGraph: {
+      type: "article",
+      url: canonicalPath,
+      siteName: siteConfig.title,
+      title: note.title,
+      description: note.excerpt,
+      locale: "zh_CN",
+      publishedTime: note.date || undefined,
+      modifiedTime,
+    },
   };
 }
 
@@ -100,10 +127,54 @@ export default async function CollectionNotePage({
     `/content/collections/${collection.slug}`,
   );
   const hasMermaidDiagrams = content.includes("mermaid-diagram");
+  const canonicalUrl = getSiteUrl(`/${collection.slug}/${note.slug}/`);
+  const authorEntity = buildAuthorPersonJsonLd();
+  const articleJsonLd = !collection.noindex
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: note.title,
+        description: note.excerpt || siteConfig.description,
+        url: canonicalUrl,
+        mainEntityOfPage: canonicalUrl,
+        inLanguage: "zh-CN",
+        datePublished: note.date || undefined,
+        dateModified: resolveValidModifiedDate(note.date, note.updatedAt),
+        author: authorEntity,
+        publisher: authorEntity,
+        isPartOf: {
+          "@id": getWebsiteEntityId(),
+        },
+        articleSection: collection.name,
+      }
+    : null;
+  const breadcrumbJsonLd = !collection.noindex
+    ? buildBreadcrumbJsonLd([
+        { name: "首页", path: "/" },
+        { name: collection.name, path: `/${collection.slug}/` },
+        { name: note.title, path: `/${collection.slug}/${note.slug}/` },
+      ])
+    : null;
 
   return (
     <>
       <PostReadingProgress />
+      {articleJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd(articleJsonLd),
+          }}
+        />
+      )}
+      {breadcrumbJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd(breadcrumbJsonLd),
+          }}
+        />
+      )}
       <article className="min-w-0">
         <div>
           <BackButton href={`/${collection.slug}`} label="返回笔记目录" />
@@ -152,7 +223,10 @@ export default async function CollectionNotePage({
                 __html: readingHtml(content),
               }}
             />
-            <ArticleDate value={note.updatedAt} edited />
+            <ArticleDate
+              value={resolveExplicitEditedDate(note.date, note.updatedAt)}
+              edited
+            />
             <ArticleEnhancer />
             {hasMermaidDiagrams && <MermaidEnhancer />}
             <nav aria-label="专栏前后篇" className="grid gap-3 sm:grid-cols-2">
