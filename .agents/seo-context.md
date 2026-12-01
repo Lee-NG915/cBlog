@@ -40,3 +40,7 @@
 - **Sitemap**: `/cBlog/sitemap.xml` (`apps/web/app/sitemap.ts`) — deterministic `lastModified` (`resolveValidModifiedDate`), includes `/`, `/categories/`, `/about/`, `/brand/`, active categories (`count > 0`), published posts, and public indexable collections (`!noindex && visibility !== "unlisted"`).
 - **AI Search Index**: `/cBlog/llms.txt` (`apps/web/app/llms.txt/route.ts`) — structured Markdown catalog of core routes, active categories, published engineering articles, and verified external profiles.
 - **RSS Feed**: `/cBlog/feed.xml` (`apps/web/app/feed.xml/route.ts`) + `<head>` `<link rel="alternate" type="application/rss+xml">`.
+
+## 5. Search Console & Analytics Telemetry
+- **Google Search Console Ownership**: Dual-verified via `<meta name="google-site-verification" content="N6p-ilSJU6bjKepasAPXfFvMN8NH1HGH8eTOoHRUZHM" />` (`layout.tsx`) and static file `/cBlog/google9d9c0f3ba8b26448.html` (`apps/web/public/google9d9c0f3ba8b26448.html`).
+- **Google Tag Manager**: Container `GTM-TH4RX3TT` injected asynchronously in `<head>` during `NODE_ENV=production` builds (skipped by default in local `development` unless `NEXT_PUBLIC_GTM_ID` is explicitly set).
