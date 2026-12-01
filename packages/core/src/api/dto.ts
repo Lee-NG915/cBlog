@@ -16,7 +16,7 @@ export interface PublicPostSummaryDto {
   readingMinutes: number;
   /** 已解析的公开封面 URL（对象存储/外链），可空 */
   coverUrl: string | null;
-  /** 是否由后台标记为首页精选代表作 */
+  /** 是否由后台标记为首页置顶手记 */
   featured?: boolean;
   contentVersion: number;
 }

@@ -19,7 +19,7 @@ export const showcaseCategory: Category = {
   slug: "learning",
   name: "学习记录",
   count: 12,
-  description: "正在学什么、如何理解、还有哪些没想通。",
+  description: "最近在啃什么书和文档，自己怎么理解，又卡在哪个地方。",
 };
 
 export const showcasePosts: Post[] = [

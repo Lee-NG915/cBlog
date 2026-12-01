@@ -81,7 +81,6 @@ export default async function Home() {
     author: {
       "@type": "Person",
       name: profile.name,
-      alternateName: siteConfig.author,
       jobTitle: profile.role,
       sameAs: socialPlatformLinks.map((item) => item.href),
     },
@@ -111,13 +110,13 @@ export default async function Home() {
               className="home-hero-paper pointer-events-none absolute -right-20 -top-16 h-56 w-56 rotate-12 border border-line-light opacity-60 dark:border-line-dark"
             />
             <p className="home-hero-label editorial-label">
-              出海独立站架构 · 品牌设计系统 · AI 工程工作流
+              独立站开发 · 页面体验 · AI 工作流
             </p>
             <h1 className="home-hero-title mt-7 max-w-3xl font-display text-4xl font-semibold leading-tight tracking-normal text-ink dark:text-gray-50 sm:text-5xl lg:text-6xl">
               {siteConfig.title}
             </h1>
             <p className="home-hero-description mt-5 max-w-2xl font-sans text-base leading-8 text-ink-muted dark:text-gray-300 sm:text-lg">
-              我是李东海（Color），4 年前端架构与出海 DTC 独立站实战。这里沉淀海外独立站 4 层实测拆解、组件库 1:1 还原、GA4/GTM 埋点治理与 AI Skill 工程实践，也留一些日常学习记录。
+              你好，我是 Color。这里记录平时做 Shopify 定制、站点重构和 AI 工具提效时留下的实操笔记，偶尔也记一点日常学习与生活。
             </p>
             <div className="home-hero-actions mt-8 flex flex-wrap gap-3">
               <Link
@@ -128,20 +127,20 @@ export default async function Home() {
                 }
                 className="rounded-full bg-primary-700 px-5 py-2.5 font-sans text-sm font-semibold text-white shadow-editorial-sm transition hover:bg-primary-800 dark:bg-primary-200 dark:text-gray-950 dark:hover:bg-primary-100"
               >
-                先读代表作
+                先读这一篇
               </Link>
               <Link
                 href="/about"
                 className="rounded-full border border-line-light bg-surface-light px-5 py-2.5 font-sans text-sm font-semibold text-ink transition hover:border-primary-300 hover:text-primary-800 dark:border-line-dark dark:bg-surface-dark dark:text-gray-200 dark:hover:border-primary-700 dark:hover:text-primary-200"
               >
-                认识我与代表项目
+                关于 Color
               </Link>
             </div>
           </div>
 
           <aside className="home-hero-overview editorial-card flex flex-col justify-between p-5 sm:p-6 lg:p-7">
             <div>
-              <p className="editorial-label">站点概览</p>
+              <p className="editorial-label">小站概览</p>
               <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4 lg:mt-5 lg:grid-cols-2 lg:gap-y-5">
                 <div>
                   <p className="font-sans text-xs text-ink-soft dark:text-gray-400">
@@ -180,7 +179,7 @@ export default async function Home() {
 
             <div className="mt-6 space-y-2 border-t border-line-light pt-5 dark:border-line-dark">
               <p className="font-sans text-xs font-medium text-ink-soft dark:text-gray-400">
-                在线作品直达
+                顺手做的项目
               </p>
               <div className="flex flex-col gap-1.5">
                 {profile.sites.slice(0, 2).map((site) => (
@@ -202,20 +201,20 @@ export default async function Home() {
           </aside>
         </section>
 
-        {/* 三大持续更新内容系列 */}
+        {/* 常写的内容方向 */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <p className="editorial-label">固定专栏系列</p>
+              <p className="editorial-label">常写的话题</p>
               <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-normal text-ink dark:text-gray-50 sm:text-3xl">
-                正在深耕的三条主线
+                平时主要记录这三类事
               </h2>
             </div>
             <Link
               href="/about"
               className="font-sans text-sm font-semibold text-primary-700 transition hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200"
             >
-              查看完整介绍 →
+              关于我与过往项目 →
             </Link>
           </div>
           <div className="grid gap-4 md:grid-cols-3">
@@ -240,14 +239,14 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* 精选代表作 */}
+        {/* 置顶手记 */}
         {primaryFeatured && (
           <section className="space-y-6">
             <div className="flex items-end justify-between">
               <div>
-                <p className="editorial-label">精选代表作</p>
+                <p className="editorial-label">置顶手记</p>
                 <h2 className="mt-2 font-display text-2xl font-semibold tracking-normal text-ink dark:text-gray-50 sm:text-3xl">
-                  先从这几篇读起
+                  可以先翻翻这几篇
                 </h2>
               </div>
             </div>

@@ -30,21 +30,21 @@ export const socialPlatformLinks: SocialPlatformLink[] = [
     label: "小红书",
     handle: "@color",
     href: "https://xhslink.cn/o/AsugcfKUtfw",
-    description: "独立站拆解与 AI 工程实操图文 / 视频",
+    description: "独立站页面拆解与 AI 工作流笔记",
   },
   {
     id: "douyin",
     label: "抖音",
     handle: "@color",
     href: "https://v.douyin.com/L7FuIx5n0Kw/",
-    description: "60–90 秒独立站真机体检与设计拆解录屏",
+    description: "独立站真机走查与改版录屏",
   },
   {
     id: "github",
     label: "GitHub",
     handle: "@Lee-NG915",
     href: "https://github.com/Lee-NG915",
-    description: "开源仓库、设计系统与自动化工具源码",
+    description: "开源仓库、组件示例与脚本工具",
   },
 ];
 
@@ -52,158 +52,156 @@ export const siteConfig = {
   name: "Color Blog",
   title: "Color 手记",
   description:
-    "出海独立站全栈工程、品牌设计系统落地与 AI 工作流实战记录，也留一些学习与生活片段。",
+    "记录独立站开发、页面体验优化与 AI 工作流实践，也留一些日常学习与生活片段。",
   author: "Color",
   url: resolveSiteUrl(),
   ogImage: "/og/default.png",
 };
 
 export const profile = {
-  name: "李东海",
-  penName: "Color",
-  role: "出海独立站全栈开发 · 前端架构与 AI 工程化",
+  name: "Color",
+  role: "独立站全栈开发 · 前端工程与 AI 工作流",
   tagline:
-    "4 年前端架构与出海 DTC 独立站实战。日常聚焦三件事：把品牌设计 1:1 落成不拖慢首屏的代码，把 GA4 / GTM 埋点与线上异常变成可核验的数据，用 AI Skill 把重复的研发与运营流程固化下来。",
+    "做过几年出海品牌独立站与前端工程。平时主要围绕 Shopify 主题定制、老站重构提速和品牌视觉还原打转，也会把重复的研发与埋点核对流程写成顺手的 AI 工具。",
   email: "ngup915@163.com",
-  wechat: "dong_hai_li_",
   socials: socialPlatformLinks,
-  metrics: [
-    { value: "4 年", label: "前端与全栈实战" },
-    { value: "15+", label: "DDD 领域模块重构" },
-    { value: "0 → 1", label: "双品牌站与组件库" },
-    { value: "5000+", label: "AI 素材流水线登记" },
+  focusAreas: [
+    { title: "Shopify 定制", note: "主题开发与装修防覆盖" },
+    { title: "站点重构", note: "多市场架构与首屏提速" },
+    { title: "品牌优化", note: "设计还原与组件规范" },
+    { title: "工作流 AI 提效", note: "埋点核验与自动化脚本" },
   ],
   highlights: [
     {
       index: "01",
-      title: "多市场独立站架构与首屏提速",
-      tags: ["Next.js App Router", "Shopify Liquid", "Nx Monorepo", "Redis ISR"],
+      title: "Shopify 定制与多店铺工程",
+      tags: ["Shopify Liquid", "Vite", "Nx Monorepo", "Schema 配置"],
       detail:
-        "主导 Web + POS 双端、15 个 DDD 领域模块的渐进式重构，用 ESLint error 级边界规则固化四层依赖；建设 20+ Node BFF 接口与 Redis 分布式 ISR 共享缓存（含本地 LRU 降级兜底），并从 0 搭建双品牌 Shopify（Vite 7 + Liquid）隔离工程与运营配置三方安全合并机制。",
+        "搭建多品牌 Shopify 主题工程，拆分公共逻辑与独立品牌样式。通过模板配置三方合并机制，解决运营日常改装修与开发上线互相覆盖的问题。",
     },
     {
       index: "02",
-      title: "品牌级设计系统与 1:1 还原治理",
-      tags: ["Design Token", "Storybook", "Chromatic", "WAI-ARIA"],
+      title: "站点重构与首屏加载提速",
+      tags: ["Next.js", "Node BFF", "Redis ISR", "Core Web Vitals"],
       detail:
-        "从 0 建设多主题组件库与语义化 Token 体系，结合 Storybook 交互示例与 Chromatic 视觉回归治理长期迭代中的样式漂移；自研覆盖电商 6 大漏斗页（Homepage → Checkout）的 Token 自动抽取脚本，持续维护跨品牌设计系统开源档案。",
+        "推进多市场独立站的模块拆分与渐进式重构，用依赖边界规则保持代码清晰。配合 Node 中间层与 Redis 共享缓存（含本地降级兜底），稳定降低首屏等待时间。",
     },
     {
       index: "03",
-      title: "埋点自动化（GTM/GA4）与全链路可观测",
-      tags: ["GTM / GA4", "Consent Mode", "Sentry", "Datadog RUM"],
+      title: "品牌优化与组件库还原",
+      tags: ["Design Token", "Storybook", "Chromatic", "无障碍体验"],
       detail:
-        "独立开发 GTM / GA4 埋点工作台与本地 Node 服务（Web + CLI），把配置计划、限流重试与回读核验转为工具化流程，配套含隐私同意门控与 PII 白名单脱敏的监控包；落地 Sentry 错误分桶 + 11 条互斥分层告警 + dd-trace 追踪，接通异常上下文辅助生成可审阅修复 PR。",
+        "把设计稿整理成语义化 Token 与多主题组件库，用 Storybook 和视觉回归测试减少多次迭代后的样式走样，同时打磨首页到结账页的移动端交互细节。",
     },
     {
       index: "04",
-      title: "AI 工程化与团队级 Agent 工作流",
-      tags: ["Agent Skill", "MCP", "Playwright", "AI 视频流"],
+      title: "工作流 AI 提效与埋点核验",
+      tags: ["Agent Skill", "MCP", "GTM / GA4", "Sentry"],
       detail:
-        "将业务上下文、架构约束与验收标准沉淀为可复用 Skill，串联类型检查、依赖边界、单测与端到端核验共 7 道质量门禁；主导部门级飞书 Agent 接入推广（打通 Google API / Shopify CLI / BI 查询 MCP 供业务自助取数），落地对接 5000+ 视频素材库的 AI 脚本拆解与智能选片工作流。",
+        "把代码规范与测试检查写成可复用的 AI Skill，接入团队工具辅助日常查数与脚本处理。配套开发 GTM / GA4 埋点回读工具与前端异常告警，让线上问题更容易定位。",
     },
   ],
   contentSeries: [
     {
-      code: "系列 01",
-      title: "独立站深度体检 & 设计系统拆解",
-      format: "真机录屏 + 博客长文 + Storybook",
+      code: "方向 01",
+      title: "独立站页面走查与设计拆解",
+      format: "真机录屏 + 长文笔记",
       detail:
-        "按「品牌商业画像 → 6 大漏斗页 Token → 转化摩擦与无障碍 → 官方 Lighthouse 实测」4 层证据链拆解海外标杆站，看清高级感与高转化背后的具体代码与间距规则。",
+        "挑具体的海外品牌站，从首屏速度、版式字号一路看到结账流程，拆开记录哪些细节顺手好买，哪些地方在劝退手机端访客。",
     },
     {
-      code: "系列 02",
-      title: "用 AI / Skill 改造 Shopify 独立站",
-      format: "实操视频 / 图文 + 开源工作流",
+      code: "方向 02",
+      title: "Shopify 定制与 AI 辅助开发",
+      format: "实操记录 + 开源脚本",
       detail:
-        "瞄准运营与研发交界的高频痛点：Figma 100% 还原规范（DESIGN.md）、主题组件开发、SEO / GEO 结构化巡检与后台装修防覆盖。",
+        "记录主题定制里的实际麻烦，比如设计稿落地走样、后台装修防覆盖，以及怎么用 Skill 和脚本省掉重复手工活。",
     },
     {
-      code: "系列 03",
-      title: "独立站工程避坑 & 实测数据卡",
-      format: "知识卡 + 深度排查手记",
+      code: "方向 03",
+      title: "线上故障排查与数据核对",
+      format: "排查手记 + 避坑清单",
       detail:
-        "围绕移动端打开慢、GA4 / CAPI 归因丢单、多市场货币路由与缓存串数等真实线上故障，记录可复现的排查路径与修复方案。",
+        "围绕移动端打开慢、GA4 归因漏数和多市场缓存串数这些踩过的坑，把复现条件、排查步骤和修法留档备查。",
     },
   ],
   collaborations: [
     {
-      title: "独立站 UI/UX、性能与 SEO 体检",
+      title: "独立站页面体验与速度排查",
       detail:
-        "双端真机走查、Core Web Vitals 首屏瓶颈定位、结账漏斗摩擦点与 Schema 结构化数据漏洞清单。",
+        "真机走查移动端首屏加载与结账流程卡点，梳理可以逐项落地的优化清单。",
     },
     {
-      title: "Shopify 主题定制与老站提速重构",
+      title: "Shopify 主题定制与老站整理",
       detail:
-        "脱离模板公模感的品牌组件与 Design Token 落地，建立运营日常装修与研发发版互不覆盖的协作机制。",
+        "定制贴合品牌调性的页面组件与样式变量，理顺运营后台装修与代码发版的协作边界。",
     },
     {
-      title: "GA4 / GTM 埋点与异常监控治理",
+      title: "GA4 / GTM 埋点与报错监控",
       detail:
-        "标准电商事件契约梳理、GTM/GA4 自动化回读验收、欧美隐私合规门控及 Sentry 前端报错追踪。",
+        "梳理电商关键事件口径，配置自动化回读核验、隐私同意门控与前端异常告警。",
     },
     {
-      title: "研发与运营团队 AI 工作流搭建",
+      title: "研发与运营 AI 工作流搭建",
       detail:
-        "定制团队级 DESIGN.md 与工程 Skill 规范，接入 Shopify 研发流、飞书自助取数 Agent 或素材自动化工具。",
+        "把高频的页面巡检、代码规范核对或数据整理流程沉淀成顺手的 Skill 与脚本工具。",
     },
   ],
   experience: [
     {
       period: "2026.08 – 2026.11",
-      org: "出海智能硬件企业",
-      scope: "双品牌 DTC 独立站",
+      org: "出海智能硬件团队",
+      scope: "双品牌独立站",
       role: "Shopify 全栈开发",
-      note: "从 0 搭建双品牌 Shopify 独立站 Nx Monorepo（Node 22+ / Vite 7 / Liquid），隔离品牌配置与公共工具；独立研发 GTM/GA4 埋点自动化工作台与隐私合规监控包；主导部门级飞书 Agent 推广及 5000+ 素材 AI 视频拆解选片流水线。",
+      note: "搭建双品牌 Shopify 主题工程（Vite + Liquid），隔离品牌样式与公共工具。独立开发 GTM / GA4 埋点核验工作台与隐私合规脚本，并在团队内落地飞书 Agent 与视频素材处理自动化流程。",
     },
     {
       period: "2024.08 – 2026.08",
-      org: "头部出海家居品牌",
-      scope: "多市场 DTC 电商平台",
+      org: "出海家居品牌团队",
+      scope: "多市场电商站",
       role: "高级前端工程师",
-      note: "参与 15 个领域模块的多市场电商平台（Web + POS 双端）渐进式重构；从 0 建设内部多主题组件库与 Chromatic 视觉回归体系；负责 20+ Node BFF 接口、Redis 分布式 ISR 共享缓存及 Sentry / Datadog 全链路可观测治理。",
+      note: "参与 Web 与门店端电商系统的渐进式重构，建设内部多主题组件库与视觉回归测试。日常维护 Node 中间层接口、Redis 页面共享缓存以及 Sentry / Datadog 监控告警。",
     },
     {
       period: "2022.08 – 2024.05",
-      org: "头部泛娱乐互动平台",
-      scope: "高并发活动与中后台",
+      org: "互联网互动平台",
+      scope: "活动页与运营后台",
       role: "前端开发工程师",
-      note: "负责核心营收活动 H5 与运营后台研发，沉淀多赛区通用模板与公共 UI 组件库，建设前端错误监控、交互回溯与 Lighthouse 性能回归工具。",
+      note: "负责高并发活动页与运营后台开发，沉淀跨业务复用的页面模板与公共 UI 组件，接入前端报错收集与性能巡检工具。",
     },
     {
       period: "2020.12 – 2021.05",
-      org: "大型互联网科技企业",
-      scope: "工程技术事业群",
+      org: "互联网技术团队",
+      scope: "自动化采集",
       role: "数据采集开发（实习）",
-      note: "使用 Python 与浏览器自动化技术实现动态页面采集与数据清洗自动化，处理复杂页面交互与采集异常恢复。",
+      note: "使用 Python 与浏览器自动化工具编写动态页面采集和数据清洗脚本，处理复杂交互与异常恢复。",
     },
   ],
   sites: [
     {
-      name: "E-pig · 多市场 DTC 独立站基准",
+      name: "E-pig · 多市场独立站示例",
       url: "https://e-pig-au-sandbox.netlify.app/au",
       domain: "e-pig-au-sandbox.netlify.app",
       detail:
-        "Next.js 16 + 多市场前缀路由 + OpenNext / Workers 部署与 7 道自动化质量门禁的实战商城演示。",
+        "基于 Next.js 与多市场前缀路由搭建的商城演示站，串起完整的自动化检查流程。",
     },
     {
-      name: "DTC 设计系统博物馆",
+      name: "独立站组件与 Token 样例库",
       url: "https://6aaa5dc4ac6ac788331d9f01-xmjdptqoqe.chromatic.com/",
       domain: "chromatic.com · Storybook",
       detail:
-        "拆解海外标杆独立站 6 大漏斗页沉淀的多品牌 CSS Variable 主题与无障碍交互组件库。",
+        "拆解多个海外品牌站沉淀下来的 CSS 变量主题与无障碍交互组件预览。",
     },
     {
-      name: "AI 与开源收藏库",
+      name: "日常工具与开源收藏夹",
       url: "https://nb-github.pages.dev/",
       domain: "nb-github.pages.dev",
-      detail: "持续筛选整理的 AI 工程工具、独立站设计参考与开源项目索引。",
+      detail: "平时顺手整理的 AI 开发工具、独立站设计参考与开源项目索引。",
     },
     {
       name: "GitHub · Lee-NG915",
       url: "https://github.com/Lee-NG915",
       domain: "github.com/Lee-NG915",
-      detail: "个人博客、多市场电商架构、设计系统与自动化脚本源码仓库。",
+      detail: "这间博客、独立站组件示例与日常自动化脚本的源码仓库。",
     },
   ],
 };

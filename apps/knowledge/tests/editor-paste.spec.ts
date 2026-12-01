@@ -47,7 +47,7 @@ test("clipboard image paste, featured toggle, and image lightbox work in knowled
           {
             id: "note-1",
             slug: "note-1",
-            title: "粘贴图片与精选验证",
+            title: "粘贴图片与置顶验证",
             body: "第一段文字\n\n第二段文字",
             topic_id: "topic",
             state: "draft",
@@ -124,9 +124,9 @@ test("clipboard image paste, featured toggle, and image lightbox work in knowled
   );
   expect(uploadedTypes).toEqual(["image/webp"]);
 
-  // 2. 文章设置勾选「设为博客首页精选」并保存
+  // 2. 文章设置勾选「设为博客首页置顶」并保存
   await page.getByRole("button", { name: "文章设置" }).click();
-  await page.getByRole("checkbox", { name: "设为博客首页精选" }).check();
+  await page.getByRole("checkbox", { name: "设为博客首页置顶" }).check();
   await page.getByRole("button", { name: "保存", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("草稿已保存");
   expect(savedPayloads.some((p) => p.featured === true)).toBe(true);

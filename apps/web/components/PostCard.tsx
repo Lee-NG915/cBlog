@@ -36,7 +36,7 @@ export default function PostCard({ post }: PostCardProps) {
               </span>
               {post.featured && (
                 <span className="inline-block rounded-full border border-primary-200 px-2.5 py-0.5 font-sans text-xs font-medium text-primary-700 dark:border-primary-700 dark:text-primary-200">
-                  精选
+                  置顶
                 </span>
               )}
               {post.status === "draft" && <DraftBadge />}

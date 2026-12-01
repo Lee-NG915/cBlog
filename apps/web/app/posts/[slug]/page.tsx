@@ -162,7 +162,6 @@ export default async function PostPage({ params }: PostPageProps) {
     author: {
       "@type": "Person",
       name: profile.name,
-      alternateName: siteConfig.author,
       sameAs: socialPlatformLinks.map((item) => item.href),
     },
     publisher: {

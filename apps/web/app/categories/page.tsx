@@ -165,7 +165,7 @@ export default async function CategoriesPage() {
                   还在补充的主题
                 </h2>
                 <p className="max-w-2xl font-sans text-sm leading-7 text-ink-muted dark:text-gray-300">
-                  这些栏目会继续补内容，暂时不和已有文章的主题与专栏放在同一层级。
+                  这些主题会继续补内容，暂时不和已有文章的主题与专栏放在同一层级。
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">

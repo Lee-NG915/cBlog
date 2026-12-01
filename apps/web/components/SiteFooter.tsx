@@ -36,6 +36,14 @@ export default async function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href="/brand"
+                className="font-sans text-sm text-ink-muted transition hover:text-primary-800 dark:text-gray-400 dark:hover:text-primary-200"
+              >
+                品牌手记
+              </Link>
+            </li>
           </ul>
         </nav>
 

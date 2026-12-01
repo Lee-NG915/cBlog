@@ -1229,12 +1229,12 @@ export default function App() {
             <div className="brand-examples">
               <h2>一次读一件事</h2>
               <p>
-                暖一点的底色，宽一些的行距。正文用清楚的中文字体，代码保留等宽；标题、目录和留白，帮你找到自己的位置。
+                暖一点的底色，宽一些的行距。正文用清楚的中文字体，代码保留等宽。标题、目录和留白用来区分层次，方便翻找。
               </p>
               <blockquote>记下此刻的理解，留给未来的自己。</blockquote>
               <h2>知识不必只有一种顺序</h2>
               <p>
-                按主题慢慢翻，也能沿着一个目标往前读。技术、商业、营销与生活，都可以有自己的位置。
+                按主题慢慢翻，也能沿着一个目标往前读。工作里的技术与业务思考，或是日常琐事，都能放在各自的位置。
               </p>
             </div>
             <button
@@ -1266,7 +1266,7 @@ export default function App() {
                       ? "把知识带到实践里"
                       : view === "inbox"
                         ? "先记下来，再慢慢整理"
-                        : "记录，是理解的开始"}
+                        : "日常笔记与归档"}
                 </p>
                 <h1>
                   {activeGroup?.name ||
@@ -1284,7 +1284,7 @@ export default function App() {
                     : view === "archive"
                       ? "暂时收起的文章都在这里。打开文章后可以恢复为草稿。"
                       : view === "library"
-                        ? "把散落的经验归好类，让每一次学习都有迹可循。"
+                        ? "按领域和主题整理日常笔记，方便随时翻找。"
                         : view === "paths"
                           ? "围绕一个目标，按顺序理解一组知识。"
                           : view === "projects"
@@ -1398,7 +1398,7 @@ export default function App() {
                 </div>
                 <div className="path-feature">
                   <div>
-                    <p className="eyebrow">不只归档，也有顺序</p>
+                    <p className="eyebrow">按顺序整理</p>
                     <h2>沿着学习路径，一步一步理解</h2>
                     <p>从知识全景到具体实践，让笔记之间有清楚的先后关系。</p>
                     <button className="quiet" onClick={() => navigate("paths")}>

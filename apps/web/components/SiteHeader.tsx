@@ -56,12 +56,6 @@ export default function SiteHeader() {
             aria-hidden="true"
             className="mx-0.5 hidden h-4 w-px bg-line-light dark:bg-line-dark sm:block"
           />
-          <Link
-            href="/categories"
-            className="hidden rounded-full border border-line-light bg-surface-light px-4 py-2 font-sans text-xs font-semibold text-ink-muted transition hover:border-primary-300 hover:text-primary-800 dark:border-line-dark dark:bg-surface-dark dark:text-gray-300 dark:hover:border-primary-700 dark:hover:text-primary-200 lg:inline-block lg:px-5 lg:text-sm"
-          >
-            开始阅读
-          </Link>
           <ThemeToggle />
           <MobileNav />
         </div>

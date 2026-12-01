@@ -52,7 +52,7 @@ export default function FeaturedPost({ post }: FeaturedPostProps) {
 
       <div className="flex flex-col p-6 sm:p-8 md:p-9">
         <div className="mb-6 flex flex-wrap items-center gap-3 font-sans text-xs font-semibold text-primary-700 dark:text-primary-300">
-          <span>{post.featured ? "精选代表作" : "推荐阅读"}</span>
+          <span>{post.featured ? "置顶手记" : "推荐阅读"}</span>
           {post.status === "draft" && <DraftBadge />}
           <span className="h-px w-10 bg-primary-200 dark:bg-primary-800" />
           <time className="tracking-normal text-ink-muted dark:text-gray-300">

@@ -5,7 +5,7 @@ import { getAllCategories, getPostStats } from "@/lib/content";
 import { getSiteUrl, profile, siteConfig } from "@/lib/site";
 
 const description =
-  "认识李东海（Color）：出海独立站全栈开发，专注多市场前端架构、品牌设计系统 1:1 落地、GA4/GTM 埋点治理与 AI 工程工作流。";
+  "关于 Color：独立站全栈开发，日常围绕 Shopify 定制与老站重构做些实践，也记录品牌视觉还原和 AI 工具提效。";
 
 export const metadata: Metadata = {
   title: "关于",
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     type: "profile",
     url: "/about/",
     siteName: siteConfig.title,
-    title: `关于 ${profile.penName} | ${siteConfig.title}`,
+    title: `关于 ${profile.name} | ${siteConfig.title}`,
     description,
     locale: "zh-CN",
     images: [
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `关于 ${profile.penName} | ${siteConfig.title}`,
+    title: `关于 ${profile.name} | ${siteConfig.title}`,
     description,
     images: [siteConfig.ogImage],
   },
@@ -51,7 +51,6 @@ export default async function AboutPage() {
     mainEntity: {
       "@type": "Person",
       name: profile.name,
-      alternateName: profile.penName,
       jobTitle: profile.role,
       description: profile.tagline,
       email: `mailto:${profile.email}`,
@@ -76,25 +75,20 @@ export default async function AboutPage() {
 
       <div className="mx-auto max-w-4xl space-y-10 sm:space-y-12">
         <header className="space-y-3">
-          <p className="editorial-label">关于作者与这间站</p>
+          <p className="editorial-label">关于这间站与写字的人</p>
           <h1 className="page-title text-ink dark:text-gray-50">关于</h1>
         </header>
 
-        {/* 个人 IP 主卡片 */}
+        {/* 个人简介主卡片 */}
         <section className="editorial-card p-6 sm:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
             <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-ink font-sans text-2xl font-bold text-background-light shadow-editorial-sm dark:bg-gray-100 dark:text-gray-950">
               C
             </span>
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                <h2 className="font-display text-2xl font-semibold text-ink dark:text-gray-100">
-                  {profile.name}
-                </h2>
-                <span className="font-sans text-sm font-medium text-ink-soft dark:text-gray-400">
-                  全网同名 ID · {profile.penName}
-                </span>
-              </div>
+              <h2 className="font-display text-2xl font-semibold text-ink dark:text-gray-100">
+                {profile.name}
+              </h2>
               <p className="mt-1.5 font-sans text-sm font-semibold text-primary-800 dark:text-primary-200">
                 {profile.role}
               </p>
@@ -102,51 +96,43 @@ export default async function AboutPage() {
                 {profile.tagline}
               </p>
 
-              {/* 关键实战锚点 */}
+              {/* 四个核心方向 */}
               <dl className="mt-6 grid grid-cols-2 gap-3 border-y border-line-light py-4 dark:border-line-dark sm:grid-cols-4 sm:gap-4">
-                {profile.metrics.map((metric) => (
-                  <div key={metric.label} className="min-w-0">
-                    <dd className="font-sans text-xl font-semibold tabular-nums text-ink dark:text-gray-100 sm:text-2xl">
-                      {metric.value}
-                    </dd>
-                    <dt className="mt-1 font-sans text-xs text-ink-soft dark:text-gray-400">
-                      {metric.label}
+                {profile.focusAreas.map((area) => (
+                  <div key={area.title} className="min-w-0">
+                    <dt className="font-sans text-base font-semibold text-ink dark:text-gray-100 sm:text-lg">
+                      {area.title}
                     </dt>
+                    <dd className="mt-1 font-sans text-xs text-ink-soft dark:text-gray-400">
+                      {area.note}
+                    </dd>
                   </div>
                 ))}
               </dl>
 
-              {/* 社媒平台与直接联系 */}
+              {/* 社媒平台与联系邮箱 */}
               <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                 <SocialLinks variant="pill" />
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-sans text-sm text-ink-soft dark:text-gray-400">
-                  <span>
-                    微信：
-                    <code className="rounded bg-surface-strong px-1.5 py-0.5 font-mono text-xs text-ink dark:bg-background-dark dark:text-gray-200">
-                      {profile.wechat}
-                    </code>
-                  </span>
-                  <span>
-                    邮箱：
-                    <a
-                      href={`mailto:${profile.email}`}
-                      className="font-medium text-accent-blue underline decoration-primary-200 underline-offset-4 transition hover:text-primary-700 dark:text-primary-300 dark:decoration-primary-800 dark:hover:text-primary-100"
-                    >
-                      {profile.email}
-                    </a>
-                  </span>
+                <div className="font-sans text-sm text-ink-soft dark:text-gray-400">
+                  邮箱：
+                  <a
+                    href={`mailto:${profile.email}`}
+                    className="font-medium text-accent-blue underline decoration-primary-200 underline-offset-4 transition hover:text-primary-700 dark:text-primary-300 dark:decoration-primary-800 dark:hover:text-primary-100"
+                  >
+                    {profile.email}
+                  </a>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 四大实战亮点 */}
+        {/* 日常重点方向 */}
         <section className="space-y-4">
           <div>
-            <p className="editorial-label">专业壁垒</p>
+            <p className="editorial-label">日常工作</p>
             <h2 className="mt-2 font-display text-2xl font-semibold text-ink dark:text-gray-100">
-              长期深耕的四件事
+              平时主要在做的四件事
             </h2>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -178,17 +164,17 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {/* 个人 IP 三大固定内容系列 */}
+        {/* 持续记录的内容方向 */}
         <section className="editorial-card p-6 sm:p-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="editorial-label">内容专栏</p>
+              <p className="editorial-label">内容记录</p>
               <h2 className="mt-2 font-display text-2xl font-semibold text-ink dark:text-gray-100">
-                全网持续更新的三个系列
+                持续在写的三个方向
               </h2>
             </div>
             <p className="font-sans text-xs text-ink-soft dark:text-gray-400">
-              小红书 / 抖音看实测录屏 · 博客看完整证据链与代码
+              小红书与抖音发真机录屏 · 博客留完整排查过程与代码
             </p>
           </div>
           <div className="mt-6 grid gap-5 border-t border-line-light pt-6 dark:border-line-dark md:grid-cols-3">
@@ -213,12 +199,12 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {/* 代表作品与开源资产 */}
+        {/* 公开项目与仓库 */}
         <section className="space-y-4">
           <div>
-            <p className="editorial-label">在线验货</p>
+            <p className="editorial-label">公开项目</p>
             <h2 className="mt-2 font-display text-2xl font-semibold text-ink dark:text-gray-100">
-              代表作品与公开资产
+              做过的示例与开源仓库
             </h2>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -252,11 +238,11 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {/* 匿名化实战履历 */}
+        {/* 过往阶段 */}
         <section className="editorial-card p-6 sm:p-8">
-          <p className="editorial-label">实战经历</p>
+          <p className="editorial-label">过往经历</p>
           <h2 className="mt-2 font-display text-2xl font-semibold text-ink dark:text-gray-100">
-            过往阶段与工程沉淀
+            走过的几个阶段
           </h2>
           <ol className="mt-6 space-y-6 border-l border-line-light pl-5 dark:border-line-dark">
             {profile.experience.map((item) => (
@@ -281,14 +267,14 @@ export default async function AboutPage() {
           </ol>
         </section>
 
-        {/* 交流与合作方向 */}
+        {/* 交流话题 */}
         <section className="editorial-card p-6 sm:p-8">
-          <p className="editorial-label">同行与业务连接</p>
+          <p className="editorial-label">交流</p>
           <h2 className="mt-2 font-display text-2xl font-semibold text-ink dark:text-gray-100">
             如果你也在做独立站，可以聊这些
           </h2>
           <p className="mt-2 font-sans text-sm leading-7 text-ink-muted dark:text-gray-400">
-            不接纯广告代投流，专注投流前后的技术基建、高保真设计落地与研发提效工作流：
+            平时常和做独立站的朋友交流页面改版、埋点核对和工具提效，有具体问题欢迎发邮件或在社交平台留言：
           </p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {profile.collaborations.map((item) => (
@@ -321,9 +307,9 @@ export default async function AboutPage() {
         {categories.length > 0 && (
           <section className="space-y-4">
             <div>
-              <p className="editorial-label">博客归档</p>
+              <p className="editorial-label">文章归档</p>
               <h2 className="mt-2 font-display text-2xl font-semibold text-ink dark:text-gray-100">
-                按主题翻阅文章
+                按主题翻看手记
               </h2>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -380,7 +366,7 @@ export default async function AboutPage() {
             href="/categories"
             className="ml-auto font-sans text-sm font-semibold text-primary-700 transition hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200"
           >
-            按路径开始读 →
+            去主题页翻翻 →
           </Link>
         </div>
       </div>

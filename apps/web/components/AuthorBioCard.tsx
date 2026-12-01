@@ -17,9 +17,6 @@ export default function AuthorBioCard() {
             <div>
               <p className="font-display text-lg font-semibold text-ink dark:text-gray-100">
                 {profile.name}
-                <span className="ml-2 font-sans text-xs font-medium text-ink-soft dark:text-gray-400">
-                  {profile.penName}
-                </span>
               </p>
               <p className="mt-0.5 font-sans text-xs font-medium text-primary-700 dark:text-primary-300">
                 {profile.role}
@@ -29,12 +26,12 @@ export default function AuthorBioCard() {
               href="/about"
               className="font-sans text-xs font-semibold text-primary-700 transition hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200"
             >
-              代表作品与合作交流 →
+              关于我与过往项目 →
             </Link>
           </div>
 
           <p className="mt-2.5 font-sans text-sm leading-7 text-ink-muted dark:text-gray-300">
-            持续拆解海外独立站的品牌设计系统、首屏性能与 GA4/GTM 埋点治理，也在把高频研发与运营流程沉淀为可复用 AI Skill。小红书与抖音同步更新真机实测录屏。
+            平时做出海品牌独立站开发，常写 Shopify 定制、站点重构提速和 AI 工具提效笔记。小红书与抖音也会发一些真机走查录屏。
           </p>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line-light pt-4 dark:border-line-dark">

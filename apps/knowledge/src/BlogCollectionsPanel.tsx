@@ -34,7 +34,7 @@ export function BlogCollectionsPanel({ notes, state, busy, refresh, onRead, onRe
   return <section className="page collection-center">
     <p className="eyebrow">把一组文章交给读者</p>
     <h1>博客专栏</h1>
-    <p className="lead">管理博客上的专栏目录与访问范围。调整可见性会自动更新博客，文章正文和草稿修改会保留。</p>
+    <p className="lead">管理博客上的专栏目录与可见性。调整可见性会自动更新博客，文章正文和草稿修改会保留。</p>
     {!state ? <p role="status">正在核对线上专栏…</p> : !state.enabled && <p className="notice">发布服务尚未连接，暂时不能应用变更。</p>}
     {active && <div className="operation-progress" role="status"><div>
       <strong>{jobLabel(active)} · {active.intent?.title || "博客操作"}</strong>

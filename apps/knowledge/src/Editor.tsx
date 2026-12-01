@@ -639,10 +639,10 @@ export function Editor({
                   e.change({ featured: event.target.checked ? 1 : 0 })
                 }
               />
-              <span>设为博客首页精选</span>
+              <span>设为博客首页置顶</span>
             </label>
             <small>
-              勾选并发布后，将优先展示在公开博客首页「精选代表作」栏（最多取前 3 篇）。
+              勾选并发布后，会优先排在公开博客首页「置顶手记」区（最多展示 3 篇）。
             </small>
             <button className="quiet" onClick={() => setProperties(false)}>
               收起设置
