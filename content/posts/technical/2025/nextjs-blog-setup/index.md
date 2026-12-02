@@ -16,7 +16,7 @@ coverCard: https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800&h=
 
 # 使用 Next.js 搭建个人博客
 
-这个博客不是一个复杂的内容平台，而是一个长期维护的个人知识站点。它需要满足几个很现实的目标：
+这个博客是一个长期维护的个人知识站点。它需要满足几个很现实的目标：
 
 - 文章用 Markdown 写，方便迁移和版本管理。
 - 部署仍然使用 GitHub Pages，成本低，维护简单。
@@ -96,7 +96,7 @@ export const postCategories = [
 
 ## Markdown 到页面的流程
 
-文章页不是运行时去请求接口，而是在构建阶段完成读取和生成。
+文章页在构建阶段完成读取和生成。
 
 ```mermaid
 sequenceDiagram
@@ -150,7 +150,7 @@ excerpt: 文章摘要
 https://lee-ng915.github.io/cBlog/
 ```
 
-它不是根路径站点，而是 GitHub Pages 项目页，所以生产环境需要 `/cBlog` 子路径。
+它是 GitHub Pages 项目页，所以生产环境需要 `/cBlog` 子路径。
 
 当前 `next.config.js` 的核心配置是：
 

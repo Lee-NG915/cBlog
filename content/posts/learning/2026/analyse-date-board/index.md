@@ -38,7 +38,7 @@ User Profile Summary
 
 Registered -> ATC -> Checkout -> Ordered
 作用：回答“走到哪一步卡住了”
-例子：加购多但 checkout 少，说明不是没兴趣，而是决策没过
+例子：加购多但 checkout 少，说明用户有兴趣，但决策没过
 
 Registered User First UTM
 作用：回答“为什么来”
@@ -46,7 +46,7 @@ Registered User First UTM
 
 Last 7 Days Browsed Category/Product
 作用：回答“他在解决什么家具问题”
-例子：Beds + Storage Bed 很可能不是单纯看床，而是卧室收纳/新家布置
+例子：Beds + Storage Bed 很可能对应卧室收纳/新家布置需求
 
 Registered User Behaviour Description
 作用：回答“用户行为强度和价值”

@@ -25,7 +25,7 @@ excerpt: 复盘电商前端埋点治理：用 Events Book 在 PM、研发、QA �
 
 ## 阅读主线
 
-这篇围绕 Redux Toolkit Listener、埋点治理、Feature Flag 和隐私边界展开。核心是：UI 只 dispatch 领域事件，listener 负责补上下文和编排，trigger 层适配 GA、Meta CAPI 等渠道；事件契约解决的是产品、研发、QA、数据口径不一致的问题。
+这篇围绕 Redux Toolkit Listener、埋点治理、Feature Flag 和隐私边界展开。UI 只 dispatch 领域事件，listener 负责补上下文和编排，trigger 层适配 GA、Meta CAPI 等渠道；事件契约解决的是产品、研发、QA、数据口径不一致的问题。
 
 ## 痛点：不是缺代码，是缺共同语言
 
@@ -62,7 +62,7 @@ UI 组件 / 领域服务
 2. **listener 适合集中编排**——一个业务动作扇出到多个渠道，不该散落在 6 个组件里
 3. **trigger 隔离平台差异**——Meta 的 `customData` 和 Klaviyo 的 `Items` 结构完全不同
 
-缺的不是链路，而是链路之上的**契约文档**。
+缺的是链路之上的**契约文档**。
 
 ---
 
@@ -185,7 +185,7 @@ UI 组件 / 领域服务
 
 ## 总结
 
-埋点治理的核心，不是把 `dispatch` 写对，而是让所有人对「什么时候算触发」有同一份契约：
+埋点治理的核心是让所有人对「什么时候算触发」有同一份契约：
 
 1. **保留** component → listener → trigger 单向链路
 2. **补上** Events Book 作为产品语言与实现的桥梁

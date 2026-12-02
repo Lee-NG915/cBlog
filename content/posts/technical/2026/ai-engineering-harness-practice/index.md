@@ -15,7 +15,7 @@ excerpt: 复盘我在电商前端 Monorepo 里搭建的 AI 协作体系：项目
 
 # 前言
 
-把 AI 接进日常开发，难点从来不是「会不会写 Prompt」，而是**知识放哪、约束怎么 enforce、换工具会不会全丢**。
+把 AI 接进日常开发，难点是**知识放哪、约束怎么 enforce、换工具会不会全丢**。
 
 我参与搭建了一套可版本化、可 Review、可渐进扩展的 AI 工程体系，覆盖 Cursor 与 Claude Code 双 IDE。核心思路是：**规范进仓库、能力拆成 Skills、硬约束交给 ESLint/Hook，项目宪法做统一入口**。可观测性方向已跑通完整的 Harness 八组件闭环——这篇按结构梳理落地方式，方便复用到自己的 Monorepo 或轻量个人仓库。
 
@@ -268,7 +268,7 @@ Harness 引导 Skill 用交互式 checklist 带人在新领域搭 Phase 1（Spec
 
 ## 总结
 
-这套 AI 落地的本质不是「给 AI 更多文档」，而是：
+这套 AI 落地形成下面的约束链。
 
 ```text
 项目宪法（AGENTS）

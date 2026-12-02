@@ -18,15 +18,15 @@ excerpt: 记录从 MUI Joy UI 迁移至 Tailwind CSS 的架构决策：RSC 与 C
 
 这是一份架构决策记录（ADR），复盘我为什么推动组件库从 MUI Joy UI 迁移到 Tailwind CSS。
 
-背景是平台架构重构——消费者端切到 Next.js App Router + React Server Components，组件库需要同步演进。Joy UI 在业务功能上跑得不错，但在 RSC 架构下暴露了结构性问题：运行时样式、强制客户端边界、包体积膨胀。这不是「换个 CSS 框架」的审美选择，而是架构约束倒逼的技术决策。
+背景是平台架构重构——消费者端切到 Next.js App Router + React Server Components，组件库需要同步演进。Joy UI 在业务功能上跑得不错，但在 RSC 架构下暴露了结构性问题：运行时样式、强制客户端边界、包体积膨胀。这是架构约束倒逼的技术决策。
 
-我撰写了这份 ADR 并在团队内推进讨论。最终结论：**Radix UI + Tailwind CSS + CVA（class-variance-authority）** 替代 Joy UI，渐进式迁移，Feature Flag 控制回滚。
+我撰写了这份 ADR 并在团队内推进讨论。最终采用 **Radix UI + Tailwind CSS + CVA（class-variance-authority）** 替代 Joy UI，渐进式迁移，Feature Flag 控制回滚。
 
 ---
 
 ## 阅读主线
 
-这篇适合回答「为什么从 CSS-in-JS 迁到 Tailwind」和「组件库如何兼容 RSC」。主线不是审美偏好，而是运行时样式、客户端边界、bundle 成本和缓存稳定性共同推动的架构决策；结尾要强调渐进迁移和可回滚。
+这篇适合回答「为什么从 CSS-in-JS 迁到 Tailwind」和「组件库如何兼容 RSC」。主线是运行时样式、客户端边界、bundle 成本和缓存稳定性共同推动的架构决策；结尾要强调渐进迁移和可回滚。
 
 ## 决策背景
 
@@ -266,7 +266,7 @@ NEXT_PUBLIC_UI_VERSION=new   # 或 legacy
 3. **可控性**——组件源码在团队手里，不依赖上游 theme 系统
 4. **可渐进**——Feature Flag 让迁移风险可控
 
-否决保留 Joy UI 的理由很简单：在 RSC 架构下，CSS-in-JS 不是「能用就行」的问题，而是每天都在消耗性能预算和开发体验。
+否决保留 Joy UI 的理由很简单：在 RSC 架构下，CSS-in-JS 每天都在消耗性能预算和开发体验。
 
 ---
 
@@ -279,7 +279,7 @@ NEXT_PUBLIC_UI_VERSION=new   # 或 legacy
 3. **Radix 省了很大 Accessible 工作量**——Focus trap、键盘导航、ARIA 属性不用自己造
 4. **Tailwind 对设计系统同学友好**——`bg-primary` 比 `theme.palette.primary.main` 直观得多
 
-如果你也在 RSC 项目里用 CSS-in-JS，我的建议是：先拿一个纯展示页面做 Tailwind 试点，用数据说话，比写 ADR 更有说服力。
+如果你也在 RSC 项目里用 CSS-in-JS，先拿一个纯展示页面做 Tailwind 试点，用数据说话，比写 ADR 更有说服力。
 
 ---
 

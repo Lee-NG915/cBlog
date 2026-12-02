@@ -38,7 +38,7 @@ coverCard: /images/covers/study/building-user-profile.svg
 
 1. 公司的目标是什么？
 
-   我们作为一个面向海外的自营电商公司，产品的目标不是为了提升网站某个页面的点击率，而是提升客单价、订单转化和复购这些跟公司营收直接挂钩的指标
+   我们作为一个面向海外的自营电商公司，产品的目标是提升客单价、订单转化和复购这些跟公司营收直接挂钩的指标
 
 2. 哪些用户不是公司的目标用户？
 
@@ -70,7 +70,7 @@ Sessions 4.20M
 -> Checkout 40.8K
 -> Purchase 8.0K
 
-这说明我们公司当前最值得分析的不是“有没有用户”，而是：
+这说明我们公司当前最值得分析的是：
 
 哪些用户有真实家具购买意图？
 他们在哪一步犹豫？
@@ -112,7 +112,7 @@ Sessions 4.20M
 - 后续 direct / email 回访购买
 
 3. Sofa / Bed / Dining 是核心画像入口  
-   高收入类目包括 Chaise Sectional Sofas、Bed Frames、Dining Table Sets。大件家具的问题不是“用户不知道买”，而是“用户不敢买”。产品要解决：
+   高收入类目包括 Chaise Sectional Sofas、Bed Frames、Dining Table Sets。大件家具的问题是“用户不敢买”。产品要解决：
 
 - 尺寸是否合适
 - 材质是否可信

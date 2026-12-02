@@ -45,7 +45,7 @@ coverCard: /images/covers/study/consumption-scene-segmentation.svg
 
 ## 场景
 
-对于家具消费者来说，用户购买的不只是简单的 Sofa/Bed/Table，而是：
+家具消费者购买的是：
 
 - 搬新家时，快速的进行软装、家具配齐
 - 小户型的家具会考虑节省空间
@@ -59,7 +59,7 @@ coverCard: /images/covers/study/consumption-scene-segmentation.svg
 
 ## 商品/货物
 
-不是孤立的、单一品类的商品，而是某一场景的解决方案
+某一场景的解决方案
 
 - “首次搬家”对应：床架 + 沙发 + 餐桌椅基础套装
 - “小空间优化”对应：storage bed、extendable dining table、compact sofa
