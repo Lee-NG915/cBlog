@@ -15,6 +15,7 @@ import {
   Settings2,
   UploadCloud,
   EyeOff,
+  Sparkles,
 } from "lucide-react";
 import type { Note, Group } from "./types";
 import { BlogStatus } from "./BlogPanel";
@@ -24,6 +25,7 @@ import { api, download } from "./api";
 import { Markdown } from "./Markdown";
 import { toDisplayInput } from "./dates";
 import { DisplayDatePicker } from "./DisplayDatePicker";
+import { SeoReviewCard, useNoteSeoReport } from "./SeoReviewCard";
 
 const ACCEPTED_IMAGE_TYPES = new Set([
   "image/png",
@@ -113,6 +115,7 @@ async function encodeWebpUnderLimit(file: File): Promise<Blob> {
 export function Editor({
   initial,
   groups,
+  notes,
   onBack,
   onSaved,
   onPublish,
@@ -123,6 +126,7 @@ export function Editor({
 }: {
   initial: Note;
   groups: Group[];
+  notes?: Note[];
   onBack: () => void;
   onSaved: (n: Note) => void;
   onPublish: (note: Note) => void;
@@ -136,6 +140,7 @@ export function Editor({
     [publishError, setPublishError] = useState(""),
     [preview, setPreview] = useState(false),
     [properties, setProperties] = useState(false),
+    [seoOpen, setSeoOpen] = useState(false),
     [uploading, setUploading] = useState(false),
     [imageError, setImageError] = useState(""),
     [server, setServer] = useState<Note | null>(null),
@@ -154,6 +159,7 @@ export function Editor({
     return () => onDirtyCheck(null);
   }, []);
   const live = articleStatus(e.note, publishingState).live;
+  const seoReport = useNoteSeoReport(e.note, groups, notes, publishingState);
   function insert(before: string, after = "") {
     const view = viewRef.current ?? editorRef.current?.view;
     if (!view) return;
@@ -352,7 +358,24 @@ export function Editor({
         )}
         <button
           className="quiet"
-          onClick={() => setProperties(!properties)}
+          onClick={() => {
+            const next = !seoOpen;
+            setSeoOpen(next);
+            if (next) setProperties(false);
+          }}
+          aria-label="SEO 审查"
+          aria-expanded={seoOpen}
+        >
+          <Sparkles size={16} />
+          SEO 审查 · {seoReport.score} 分
+        </button>
+        <button
+          className="quiet"
+          onClick={() => {
+            const next = !properties;
+            setProperties(next);
+            if (next) setSeoOpen(false);
+          }}
           aria-label="文章设置"
           aria-expanded={properties}
         >
@@ -420,7 +443,11 @@ export function Editor({
           <button onClick={() => setServer(null)}>取消</button>
         </div>
       )}
-      <div className={"editor-grid " + (properties ? "with-properties" : "")}>
+      <div
+        className={
+          "editor-grid " + (properties || seoOpen ? "with-properties" : "")
+        }
+      >
         <div className="writing">
           <input
             className="title-input"
@@ -663,6 +690,22 @@ export function Editor({
             <button className="quiet" onClick={() => setProperties(false)}>
               收起设置
             </button>
+          </aside>
+        )}
+        {seoOpen && (
+          <aside className="properties seo-drawer">
+            <SeoReviewCard
+              note={e.note}
+              groups={groups}
+              notes={notes}
+              publishingState={publishingState}
+              onOpenSettings={() => {
+                setSeoOpen(false);
+                setProperties(true);
+              }}
+              onInsertLink={(snippet) => insertImagesAtCursor([snippet])}
+              onClose={() => setSeoOpen(false)}
+            />
           </aside>
         )}
       </div>

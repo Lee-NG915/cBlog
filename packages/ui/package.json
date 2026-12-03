@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/SelectField.tsx",
+    "./seo-review": "./src/seo-review.ts",
     "./styles.css": "./src/controls.css"
   },
   "dependencies": {

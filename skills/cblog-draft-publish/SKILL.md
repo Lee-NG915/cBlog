@@ -19,7 +19,7 @@ description: 将本地 Markdown 文章和图片导入或更新 cBlog 后台草�
 1. 用户已要求“更新后台”“导入草稿”等即视为本轮草稿写入授权，不重复确认。仅要求方案、审稿或预览时，只执行离线 `plan`。
 2. 选择稳定的 `source-key`，例如 `skill-evidence-driven-diagnosis`；后续修改继续使用同一个 key，不通过改 key 绕过冲突。
 3. 用 `groups` 查看分类，选择真实 `topic_id`；未分类用 `--topic-id none`。不要擅自创建分类。
-4. 执行 `plan`，确认标题、正文大小及本地图片。Markdown 应是文章正文，避免把私有研究台账或不打算展示的前置元数据导入正文。
+4. 执行 `plan`，确认标题、正文大小及本地图片；并在导入前自动运行一次 `pnpm seo:check --file <markdown路径>`（遵循 `.agents/skills/cblog-seo-review/SKILL.md`），向用户展示文章 SEO 评分、搜索摘要与站内内链优化建议（若用户已提供手写摘要，随草稿设置同步保存）。Markdown 应是文章正文，避免把私有研究台账或不打算展示的前置元数据导入正文。
 5. 执行 `import`。脚本上传本地 PNG/JPEG/WebP 并替换 URL，然后写草稿、读回全文和图片校验。保留 manifest 供更新和中断恢复。
 6. 仅在结果为 `verified` 时报告“草稿已保存并读回一致”，附 `admin_url`。这不等于视觉审阅或公开发布。外部图片 URL 原样保留，不验证第三方图片可达性。
 

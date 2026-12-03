@@ -75,8 +75,9 @@ pnpm dev:web      # http://localhost:3000（含草稿标识）
 3. 图片：编辑器里粘贴 / 拖拽即可，会落到该文章的 `assets/` 并插入相对引用。封面用「上传封面」。
 4. 右侧改日期、标签、摘要、封面、分类，`Cmd+S` 保存。
 5. 本地前台确认阅读体验（目录、图片、Mermaid 全屏）。
-6. 管理端把状态改为 `published`。
-7. 「发布」页：确认清单只有 `content/` 和 `data/` → 填写提交信息 → 推送。等 Actions 完成即上线。
+6. 发布前执行 **SEO 审查**（管理端点击「SEO 审查」或在发布弹窗自动查看评分与内链建议；IDE 流运行 `pnpm seo:check`），详见 [文章 SEO & GEO 审查规范](./docs/seo-editorial-spec.md)。
+7. 管理端把状态改为 `published`。
+8. 「发布」页：确认清单只有 `content/` 和 `data/` → 填写提交信息 → 推送。等 Actions 完成即上线。
 
 slug 创建后不要改（改 = URL 变，当前不支持重定向）。建议纯 ASCII。
 

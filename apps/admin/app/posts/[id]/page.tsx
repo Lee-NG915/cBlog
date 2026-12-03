@@ -1,7 +1,12 @@
 "use client";
 import { SelectField } from "@cblog/ui";
+import {
+  evaluateArticleSeo,
+  type PeerArticleCandidate,
+  type SeoDimensionStatus,
+} from "@cblog/ui/seo-review";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { PostMeta } from "@cblog/core";
@@ -88,6 +93,10 @@ export default function PostEditorPage({
   const [statusChanging, setStatusChanging] = useState(false);
   const [coverUploading, setCoverUploading] = useState(false);
   const [savedHint, setSavedHint] = useState(false);
+  const [peerPosts, setPeerPosts] = useState<PeerArticleCandidate[]>([]);
+  const [seoPanelOpen, setSeoPanelOpen] = useState(false);
+  const [publishReviewOpen, setPublishReviewOpen] = useState(false);
+  const [copiedSlug, setCopiedSlug] = useState("");
 
   const dirtyRef = useRef(false);
   const savedHintTimerRef = useRef<number | null>(null);
@@ -142,6 +151,59 @@ export default function PostEditorPage({
         setError(err instanceof Error ? err.message : "分类加载失败")
       );
   }, []);
+
+  useEffect(() => {
+    fetchJson<{ posts: PostMeta[] }>("/api/v1/admin/posts?status=published")
+      .then((data) => {
+        if (!Array.isArray(data?.posts)) return;
+        setPeerPosts(
+          data.posts.map((item) => ({
+            slug: item.slug,
+            title: item.title,
+            categorySlug: item.categorySlug,
+            tags: item.tags,
+          }))
+        );
+      })
+      .catch(() => {
+        // 相关文章内链推荐失败不阻塞正文编辑
+      });
+  }, []);
+
+  const seoReport = useMemo(() => {
+    const parsedTags = tagsText
+      .split(/[,，]/)
+      .map((tag) => tag.trim())
+      .filter(Boolean);
+    const activeCategory = categories.find(
+      (item) => item.slug === categorySlug
+    );
+    return evaluateArticleSeo({
+      title,
+      slug: post?.slug ?? null,
+      excerpt,
+      body: content,
+      categorySlug,
+      categoryName: activeCategory?.name ?? null,
+      tags: parsedTags,
+      date,
+      updatedAt: updatedAt.trim() === "" ? null : updatedAt.trim(),
+      coverImage: coverImage.trim() === "" ? null : coverImage.trim(),
+      peerPosts,
+    });
+  }, [
+    title,
+    post?.slug,
+    excerpt,
+    content,
+    categorySlug,
+    categories,
+    tagsText,
+    date,
+    updatedAt,
+    coverImage,
+    peerPosts,
+  ]);
 
   const handleSave = useCallback(async () => {
     if (!post || saving) return;
@@ -227,14 +289,8 @@ export default function PostEditorPage({
     };
   }, []);
 
-  async function handleStatusChange(next: PostMeta["status"]) {
+  async function executeStatusChange(next: PostMeta["status"]) {
     if (!post || statusChanging) return;
-    if (
-      dirtyRef.current &&
-      !window.confirm("当前有未保存的修改，切换状态将重新加载并丢失修改，是否继续？")
-    ) {
-      return;
-    }
     setStatusChanging(true);
     setError("");
     setConflict(false);
@@ -261,6 +317,35 @@ export default function PostEditorPage({
     } finally {
       setStatusChanging(false);
     }
+  }
+
+  function handleStatusChange(next: PostMeta["status"]) {
+    if (!post || statusChanging) return;
+    if (
+      dirtyRef.current &&
+      !window.confirm("当前有未保存的修改，切换状态将重新加载并丢失修改，是否继续？")
+    ) {
+      return;
+    }
+    if (next === "published") {
+      setPublishReviewOpen(true);
+      return;
+    }
+    void executeStatusChange(next);
+  }
+
+  function copyLinkSnippet(slug: string, snippet: string) {
+    void navigator.clipboard?.writeText(snippet);
+    setCopiedSlug(slug);
+    window.setTimeout(() => {
+      setCopiedSlug((prev) => (prev === slug ? "" : prev));
+    }, 1800);
+  }
+
+  function appendInternalLink(snippet: string) {
+    const suffix = content.endsWith("\n") || content.length === 0 ? "" : "\n";
+    setContent(`${content}${suffix}\n延伸阅读：${snippet}\n`);
+    setDirty(true);
   }
 
   async function handleDelete() {
@@ -347,13 +432,21 @@ export default function PostEditorPage({
         <span className={`badge badge-${post.status} shrink-0`}>
           {STATUS_LABELS[post.status]}
         </span>
+        <button
+          type="button"
+          className="btn shrink-0"
+          aria-expanded={seoPanelOpen}
+          onClick={() => setSeoPanelOpen((prev) => !prev)}
+        >
+          SEO 审查 · {seoReport.score} 分
+        </button>
         {STATUS_ACTIONS[post.status].map((action) => (
           <button
             key={action.label}
             type="button"
             className="btn shrink-0"
             disabled={statusChanging}
-            onClick={() => void handleStatusChange(action.next)}
+            onClick={() => handleStatusChange(action.next)}
           >
             {action.label}
           </button>
@@ -405,7 +498,118 @@ export default function PostEditorPage({
           assetUrlMap={assetUrlMap}
         />
 
-        <div className="card space-y-4">
+        <div className="space-y-4">
+          <div className="card space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">
+                  SEO 审查
+                </h2>
+                <p className="text-xs text-slate-500">
+                  {seoReport.mode === "lifestyle"
+                    ? "生活手记轻量口径"
+                    : "技术/专题检索口径"}{" "}
+                  · {seoReport.gradeLabel}
+                </p>
+              </div>
+              <button
+                type="button"
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  seoReport.grade === "excellent"
+                    ? "bg-emerald-50 text-emerald-700"
+                    : seoReport.grade === "good"
+                      ? "bg-sky-50 text-sky-700"
+                      : "bg-amber-50 text-amber-700"
+                }`}
+                onClick={() => setSeoPanelOpen((prev) => !prev)}
+              >
+                {seoReport.score}/100 · {seoPanelOpen ? "收起" : "展开"}
+              </button>
+            </div>
+            <p className="text-xs text-slate-500">
+              净正文 {seoReport.metrics.proseChars} 字 · H2{" "}
+              {seoReport.metrics.h2Count} 节 · 内链{" "}
+              {seoReport.metrics.internalLinkCount} 处
+            </p>
+            {seoPanelOpen && (
+              <div className="space-y-2.5 border-t border-slate-100 pt-3">
+                {seoReport.dimensions.map((dim) => {
+                  const mark: Record<SeoDimensionStatus, string> = {
+                    pass: "✓",
+                    warn: "△",
+                    fail: "✕",
+                  };
+                  const tone: Record<SeoDimensionStatus, string> = {
+                    pass: "text-emerald-600",
+                    warn: "text-sky-600",
+                    fail: "text-amber-600",
+                  };
+                  return (
+                    <div
+                      key={dim.id}
+                      className="rounded-md border border-slate-100 bg-slate-50/70 p-2.5 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2 font-medium text-slate-800">
+                        <span>
+                          <span className={`mr-1.5 ${tone[dim.status]}`}>
+                            {mark[dim.status]}
+                          </span>
+                          {dim.label}
+                        </span>
+                        <span className="tabular-nums text-slate-500">
+                          {dim.score}/{dim.maxScore}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-slate-600">{dim.summary}</p>
+                      {dim.suggestion ? (
+                        <p className="mt-1 text-slate-500">{dim.suggestion}</p>
+                      ) : null}
+                    </div>
+                  );
+                })}
+                {seoReport.suggestedInternalLinks.length > 0 && (
+                  <div className="space-y-2 border-t border-slate-100 pt-2.5">
+                    <p className="text-xs font-semibold text-slate-700">
+                      推荐补充的站内内链
+                    </p>
+                    {seoReport.suggestedInternalLinks.map((link) => (
+                      <div
+                        key={link.slug}
+                        className="rounded-md border border-slate-100 bg-white p-2 text-xs"
+                      >
+                        <p className="font-medium text-slate-800">
+                          {link.title}
+                        </p>
+                        <p className="mt-0.5 text-slate-400">{link.reason}</p>
+                        <div className="mt-1.5 flex gap-2">
+                          <button
+                            type="button"
+                            className="btn px-2 py-1 text-xs"
+                            onClick={() =>
+                              appendInternalLink(link.markdownSnippet)
+                            }
+                          >
+                            追加到文末
+                          </button>
+                          <button
+                            type="button"
+                            className="btn px-2 py-1 text-xs"
+                            onClick={() =>
+                              copyLinkSnippet(link.slug, link.markdownSnippet)
+                            }
+                          >
+                            {copiedSlug === link.slug ? "已复制" : "复制"}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="card space-y-4">
           <div>
             <label className="label" htmlFor="post-date">
               日期
@@ -535,8 +739,103 @@ export default function PostEditorPage({
               <p className="break-all">filePath：{post.filePath}</p>
             ) : null}
           </div>
+          </div>
         </div>
       </div>
+
+      {publishReviewOpen && (
+        <div
+          className="fixed inset-0 z-30 flex items-center justify-center bg-slate-900/45 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="publish-seo-dialog-title"
+        >
+          <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2
+                  id="publish-seo-dialog-title"
+                  className="text-lg font-bold text-slate-900"
+                >
+                  发布前 SEO 审查
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  净正文 {seoReport.metrics.proseChars} 字 · 二级标题{" "}
+                  {seoReport.metrics.h2Count} 节 · 站内内链{" "}
+                  {seoReport.metrics.internalLinkCount} 处
+                </p>
+              </div>
+              <span
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
+                  seoReport.grade === "excellent"
+                    ? "bg-emerald-50 text-emerald-700"
+                    : seoReport.grade === "good"
+                      ? "bg-sky-50 text-sky-700"
+                      : "bg-amber-50 text-amber-700"
+                }`}
+              >
+                {seoReport.score} 分 · {seoReport.gradeLabel}
+              </span>
+            </div>
+
+            {seoReport.priorityActions.length > 0 ? (
+              <ul className="mt-4 space-y-2.5">
+                {seoReport.priorityActions.slice(0, 4).map((item, idx) => (
+                  <li
+                    key={`${item.dimensionId}-${idx}`}
+                    className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs"
+                  >
+                    <div className="flex items-center gap-2 font-semibold text-slate-800">
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] ${
+                          item.priority === "high"
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-sky-100 text-sky-800"
+                        }`}
+                      >
+                        {item.priority === "high" ? "优先" : "建议"}
+                      </span>
+                      <span>{item.title}</span>
+                    </div>
+                    <p className="mt-1 leading-relaxed text-slate-600">
+                      {item.detail}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-4 rounded-lg border border-emerald-100 bg-emerald-50/70 p-3 text-xs text-emerald-800">
+                标题意图、搜索摘要、目录层级与站内内链均已达标，可直接发布。
+              </p>
+            )}
+
+            <div className="mt-5 flex justify-end gap-3">
+              <button
+                type="button"
+                className="btn"
+                disabled={statusChanging}
+                onClick={() => {
+                  setPublishReviewOpen(false);
+                  setSeoPanelOpen(true);
+                }}
+              >
+                返回继续优化
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={statusChanging}
+                onClick={() => {
+                  setPublishReviewOpen(false);
+                  void executeStatusChange("published");
+                }}
+              >
+                {statusChanging ? "发布中..." : "确认发布"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {savedHint && (
         <div className="fixed bottom-6 right-6 z-20 rounded-md bg-emerald-600 px-3 py-2 text-sm text-white shadow-lg">
