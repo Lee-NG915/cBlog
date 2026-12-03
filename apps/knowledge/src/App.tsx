@@ -42,6 +42,7 @@ import {
 } from "./drafts";
 import { BlogCollectionsPanel } from "./BlogCollectionsPanel";
 import { BlogPanel, BlogStatus } from "./BlogPanel";
+import { SeoReviewCard } from "./SeoReviewCard";
 import {
   articleStatus,
   isActive,
@@ -857,6 +858,7 @@ export default function App() {
               key={editing.id}
               initial={editing}
               groups={groups}
+              notes={notes}
               onBack={() => {
                 setEditing(null);
                 void refresh();
@@ -1592,6 +1594,20 @@ export default function App() {
                 ? "下线完成后，博客列表和原链接将不再提供这篇文章。后台文稿会保留，之后可以重新发布。"
                 : "将这篇已保存的文稿公开到博客。其他文章保持现有的线上版本，未发布的草稿不会一同上线。"}
             </Dialog.Description>
+            {intent?.action === "publish" && (
+              <SeoReviewCard
+                note={intent.note}
+                groups={groups}
+                notes={notes}
+                publishingState={publishingState}
+                compact
+                onEditNote={() => {
+                  const target = intent.note;
+                  setIntent(null);
+                  setEditing(target);
+                }}
+              />
+            )}
             <p className="muted">
               {intent?.action === "unpublish"
                 ? "完成前原页面仍可能访问；核验撤下后才会显示“已下线”。"

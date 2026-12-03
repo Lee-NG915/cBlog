@@ -24,6 +24,9 @@ description: 撰写或审阅 cBlog 技术商业化文章及小红书笔记，解
 ## 去 AI 味与改稿验收
 已有博客和口播的去 AI 味 Review 统一调用 `lieflat-less-ai-tone`，并遵守 [规范及验收规则](references/ai-tone-review.md)。先报告、再改稿、后复测；原始命中数不等于拟改数。
 
+## 发布前自动 SEO 审查（博客长文必跑）
+博客文章完稿交付或准备导入后台前，自动按 [cblog-seo-review](../cblog-seo-review/SKILL.md) 运行 `pnpm seo:check --file <markdown路径> --json`（或 `--slug`），随审稿结论一并附上 **0–100 分 SEO 评分卡、手写搜索摘要建议（60–155 字）与 2–3 条站内关联内链候选**。
+
 ## 交付
 正文、标题候选（数量按需要）、来源清单、读者工具、审稿记录。图文另给逐页论点和所需证据。技术干货缺失时先补研究，不能以精美配图代替。
 

@@ -23,7 +23,7 @@
 | [cblog-content-strategy](cblog-content-strategy/SKILL.md) | 为 cBlog 博客与小红书制定定位、内容栏目和选题优先级，整理想法库及待调研方向；用于内容规划，不代替正文写作。 |
 | [cblog-editorial](cblog-editorial/SKILL.md) | 撰写或审阅 cBlog 技术商业化文章及小红书笔记，解决内容空泛、证据不足与步骤不可执行的问题；交付正文和具体审稿结论。 |
 | [cblog-reader-research](cblog-reader-research/SKILL.md) | 研究 Shopify 独立站运营与开发读者的具体问题，核验文章主张，整理可追溯的资料和调研结论。 |
-| [cblog-seo-review](cblog-seo-review/SKILL.md) | 审查 cBlog 博客的可抓取性、元信息、内部链接和内容搜索意图；用于具体页面或站点 SEO 检查，不用于推断小红书推荐机制。 |
+| [cblog-seo-review](cblog-seo-review/SKILL.md) | 对 cBlog 单篇文章或全站执行确定性 SEO & GEO 百分制评分（`pnpm seo:check`）与改写建议生成；支持编辑中手动触发与发布/导稿前自动触发（规范见 `docs/seo-editorial-spec.md`）。 |
 | [cblog-social-visuals](cblog-social-visuals/SKILL.md) | 把已通过内容审稿的小红书笔记转为可读的图文卡片，生成配图说明或可编辑图稿并检查实际导出图片。 |
 | [cblog-webapp-check](cblog-webapp-check/SKILL.md) | 验证 cBlog 博客及笔记应用的浏览器行为，包括 Markdown 粘贴、阅读预览、保存与重载；优先复用项目 Playwright 测试。 |
 
