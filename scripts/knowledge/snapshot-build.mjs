@@ -10,6 +10,7 @@ import { applyCollectionVisibility, publicCollections, assertCollectionOnlyChang
 import { saveSource } from "./published-source.mjs";
 import {
   loadLegacyContent,
+  loadRepoUnlistedCollections,
   mergePublicContent,
   assertPublicContentPreserved,
   publicRoutes,
@@ -259,6 +260,10 @@ export async function buildSnapshot(snapshot, options = {}) {
     mkdirSync(media, { recursive: true });
     for (const [id, bytes] of model.assets)
       writeFileSync(path.join(media, id), bytes);
+    const repoUnlisted = loadRepoUnlistedCollections().filter(
+      (c) => !(model.collections || []).some((existing) => existing.slug === c.slug),
+    );
+    const servedCollections = [...(model.collections || []), ...repoUnlisted];
     const server = createServer((req, res) => {
       let result;
       const url = new URL(req.url, "http://localhost");
@@ -276,13 +281,13 @@ export async function buildSnapshot(snapshot, options = {}) {
       } else if (url.pathname === "/api/v1/public/categories")
         result = { categories: model.categories };
       else if (url.pathname === "/api/v1/public/collections")
-        result = { collections: model.collections };
+        result = { collections: servedCollections };
       else if (url.pathname.startsWith("/api/v1/public/collections/")) {
         const parts = url.pathname
           .slice("/api/v1/public/collections/".length)
           .split("/")
           .map(decodeURIComponent);
-        const collection = model.collections.find((c) => c.slug === parts[0]);
+        const collection = servedCollections.find((c) => c.slug === parts[0]);
         if (collection && parts.length === 1) result = { collection };
         else if (collection && parts.length === 3 && parts[1] === "items") {
           const item = collection.items.find((i) => i.slug === parts[2]);
@@ -337,6 +342,12 @@ export async function buildSnapshot(snapshot, options = {}) {
       for (const route of publicRoutes(model)) {
         if (!existsSync(path.join(output, route, "index.html")))
           throw new Error(`Built site is missing public route: ${route}`);
+      }
+      for (const c of repoUnlisted) {
+        for (const route of [c.slug, ...c.items.map((i) => `${c.slug}/${i.slug}`)]) {
+          if (!existsSync(path.join(output, route, "index.html")))
+            throw new Error(`Built site is missing unlisted route: ${route}`);
+        }
       }
       mkdirSync(path.join(root, ".frontend"), { recursive: true });
       console.log(

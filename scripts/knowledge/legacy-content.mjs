@@ -7,6 +7,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
 } from "node:fs";
@@ -275,4 +276,83 @@ export function assertPublicContentPreserved(
     throw new Error(
       `Publication would remove existing public routes: ${removed.join(", ")}. Review withdrawals before publishing.`,
     );
+}
+
+const REPO_UNLISTED_COLLECTIONS = [
+  {
+    slug: "study-hub",
+    name: "全栈 & AI 学习脉络",
+    description:
+      "个人全栈与 AI 应用开发结构化复习笔记本，仅通过直链访问。",
+    label: "Study Hub",
+    badge: "Study Hub",
+    sortOrder: 99,
+  },
+];
+
+/**
+ * 读取仓库中明确声明为 unlisted 的直链学习专栏（仅 status=published）。
+ * 不写入 publication.json / sitemap / 列表页，仅在静态构建阶段生成直链页面。
+ */
+export function loadRepoUnlistedCollections() {
+  const result = [];
+  for (const meta of REPO_UNLISTED_COLLECTIONS) {
+    const dir = path.join(root, "content/collections", meta.slug);
+    if (!existsSync(dir)) continue;
+    const items = [];
+    for (const file of readdirSync(dir).sort()) {
+      if (!file.endsWith(".md")) continue;
+      const raw = readFileSync(path.join(dir, file), "utf8");
+      const { data, content } = matter(raw);
+      if (data.status !== "published") continue;
+      const stem = path.posix.basename(file, ".md");
+      const slug =
+        typeof data.slug === "string" && data.slug.trim()
+          ? data.slug.trim()
+          : stem;
+      const title =
+        typeof data.title === "string" && data.title.trim()
+          ? data.title.trim()
+          : stem;
+      const orderRaw = data.order ?? data.sortOrder;
+      const sortOrder =
+        typeof orderRaw === "number"
+          ? orderRaw
+          : Number.parseInt(String(orderRaw ?? "999"), 10) || 999;
+      const excerpt =
+        typeof data.excerpt === "string" && data.excerpt.trim()
+          ? data.excerpt.trim()
+          : content
+              .replace(/```[\s\S]*?```/g, "")
+              .split("\n")
+              .filter((line) => !/^\s*(?:#|\||>|!\[)/.test(line) && line.trim())
+              .join(" ")
+              .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+              .replace(/[*`_]/g, "")
+              .replace(/\s+/g, " ")
+              .slice(0, 160);
+      const words =
+        content.trim().split(/\s+/).filter(Boolean).length +
+        Math.ceil((content.match(/[一-鿿]/g) || []).length / 2);
+      items.push({
+        slug,
+        title,
+        excerpt,
+        sortOrder,
+        readingMinutes: Math.max(1, Math.ceil(words / 250)),
+        contentMarkdown: content,
+        updatedAt: null,
+      });
+    }
+    if (!items.length) continue;
+    items.sort((a, b) => a.sortOrder - b.sortOrder || a.slug.localeCompare(b.slug));
+    result.push({
+      ...meta,
+      noindex: true,
+      visibility: "unlisted",
+      publishedItemCount: items.length,
+      items,
+    });
+  }
+  return result;
 }

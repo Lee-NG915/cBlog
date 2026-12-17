@@ -6,6 +6,8 @@ on:
     paths:
       - "apps/web/**"
       - "packages/**"
+      - "scripts/knowledge/**"
+      - "content/collections/study-hub/**"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - ".github/workflows/frontend-publish.yml"
