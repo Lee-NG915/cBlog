@@ -1,4 +1,5 @@
 import { getDb, type DbHandle } from "../db/client";
+import { UNLISTED_COLLECTION_SLUGS } from "../config";
 import { collectionItems, collections, type PostStatus } from "../db/schema";
 import { compareNotesByOrder } from "../utils/notes";
 
@@ -40,6 +41,9 @@ export function listCollections(handle: DbHandle = getDb()): CollectionMeta[] {
       label: row.label,
       badge: row.badge || row.name,
       noindex: row.noindex === 1,
+      visibility: UNLISTED_COLLECTION_SLUGS.has(row.slug)
+        ? ("unlisted" as const)
+        : ("public" as const),
       sortOrder: row.sortOrder,
     }));
 }

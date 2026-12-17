@@ -73,4 +73,16 @@ export const LEGACY_COLLECTION_SEEDS = [
     badge: "Txn Observability",
     noindex: 1,
   },
+  {
+    slug: "study-hub",
+    name: "全栈 & AI 学习脉络",
+    description:
+      "个人全栈与 AI 应用开发结构化复习笔记本，仅通过直链访问。",
+    label: "Study Hub",
+    badge: "Study Hub",
+    noindex: 1,
+  },
 ] as const;
+
+/** 不在博客专栏列表、站内搜索、sitemap 与 llms.txt 展示，仅支持通过 URL 直达的私有学习专栏 */
+export const UNLISTED_COLLECTION_SLUGS = new Set<string>(["study-hub"]);
